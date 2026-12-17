@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Invoice · YUKI STORE</title>
+<link rel="icon" href="/html/img/yuki-logo.png?v=3" type="image/png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#19523f">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Kdam+Thmor+Pro&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2-assets/v2.css?v=20261216p">
+<link rel="stylesheet" href="/v2-assets/invoice.css?v=20261216p">
+</head>
+<body data-page="invoice">
+<div id="v2-header"></div>
+<main>
+<section class="wrap iv">
+  <form class="iv-find" id="iv-find" hidden>
+    <h1>Invoice</h1><p>បញ្ចូលលេខបញ្ជាទិញ (Order ID) ដើម្បីមើលវិក្កយបត្រ</p>
+    <div class="iv-box"><input id="iv-in" placeholder="Order ID" aria-label="Order ID" autocomplete="off"><button>View</button></div>
+  </form>
+  <p class="iv-msg" id="iv-msg" hidden></p>
+  <div id="iv-wrap" hidden>
+    <div class="iv-actions">
+      <button type="button" id="iv-print">Print / Save PDF</button>
+      <button type="button" id="iv-copy">Copy link</button>
+      <a href="/html/v2/orders.html" id="iv-track">Track order</a>
+    </div>
+    <article class="iv-paper" id="iv-paper"></article>
+    <p class="iv-help">មានបញ្ហាជាមួយបញ្ជាទិញ? <a href="/support">Help Center</a></p>
+  </div>
+</section>
+</main>
+<div id="v2-footer"></div>
+<script src="/v2-assets/v2.js?v=20261216p"></script>
+<script src="/v2-assets/invoice.js?v=20261216p"></script>
+</body>
+</html>

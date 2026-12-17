@@ -1,0 +1,30 @@
+.pp-robux-celebration {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background: transparent !important;
+}
+.pp-robux-coin {
+  position: absolute;
+  top: -30px;
+  display: block;
+  opacity: 0;
+  filter: drop-shadow(0 2px 3px rgba(16,41,33, .18));
+  animation-name: pp-robux-fall;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+.pp-robux-coin svg { display:block; background:transparent !important; }
+@keyframes pp-robux-fall {
+  0% { transform: translate3d(0,-8px,0) rotate(-15deg); opacity:0; }
+  12% { opacity:.92; }
+  82% { opacity:.8; }
+  100% { transform: translate3d(var(--pp-coin-drift), 520px, 0) rotate(250deg); opacity:0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-robux-coin { animation:none; opacity:.55; top:8px; }
+}

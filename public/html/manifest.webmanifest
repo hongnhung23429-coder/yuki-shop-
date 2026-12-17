@@ -1,0 +1,39 @@
+{
+    "id": "/",
+    "name": "YUKI STORE",
+    "short_name": "YUKI STORE",
+    "description": "Fast and convenient game top ups.",
+    "start_url": "index.html",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#100A08",
+    "theme_color": "#100A08",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "img/yuki-logo.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "img/yuki-logo.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "img/yuki-logo.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "img/yuki-logo.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

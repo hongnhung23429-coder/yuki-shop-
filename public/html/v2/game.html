@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top Up · YUKI STORE</title>
+<link rel="icon" href="/html/img/yuki-logo.png?v=3" type="image/png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#19523f">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Kdam+Thmor+Pro&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2-assets/v2.css?v=20261216p">
+</head>
+<body data-page="game">
+<div id="v2-header"></div>
+<main>
+<section id="topup" class="topup-view">
+  <div class="wrap">
+    <div class="back-bar"><a class="btn-back" href="/"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6"/><path d="M11 6l-6 6 6 6"/></svg> ត្រឡប់ទៅទំព័រដើម</a></div>
+    <div id="gameRoot"><p class="empty-msg">Loading…</p></div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="qrModal" hidden>
+ <div class="kq-col">
+  <img class="kq-pw" src="/payments/aba-payway.png" alt="ABA PAYWAY">
+  <div class="kq" role="dialog" aria-modal="true" aria-label="KHQR payment">
+    <div class="kq-head"><img class="kq-wm" src="/payments/khqr-wordmark.png" alt="KHQR"><button id="closeQr" type="button" class="kq-x" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="kq-body">
+      <div class="kq-merchant">YUKI STORE</div>
+      <div class="kq-amt"><small>$</small><span id="qrAmount">0.00</span><em>USD</em></div>
+      <div class="kq-desc" id="qrDesc"></div>
+    </div>
+    <div class="kq-tear"><i></i><span></span><i></i></div>
+    <div class="kq-qrwrap">
+      <div class="kq-frame" id="qrBox"></div>
+      <div class="kq-scan">Scan to Pay</div>
+      <div class="kq-or">or</div>
+      <a id="qrSave" class="kq-dl" href="#" download="khqr.png" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 19h14"/></svg>Download QR</a>
+      <p class="kq-note">and upload to a Mobile Banking app supporting KHQR<br><span>ស្កេនជាមួយ ABA, ACLEDA, Wing ឬធនាគារណាមួយតាម Bakong KHQR</span></p>
+      <div class="kq-timer" id="qrTimer" hidden>QR expires in <b id="qrLeft">--:--</b></div>
+      <div class="kq-status" id="qrStatus"><i class="kq-dot"></i><span>Waiting for payment…</span></div>
+      <p class="kq-ref" id="qrRef"></p>
+    </div>
+  </div>
+ </div>
+</div>
+
+<div id="v2-footer"></div>
+<script src="/v2-assets/v2.js?v=20261216p"></script>
+<script src="/v2-assets/game.js?v=20261216p"></script>
+</body>
+</html>

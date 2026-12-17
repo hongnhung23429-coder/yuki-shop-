@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Order · YUKI STORE</title>
+<link rel="icon" href="/html/img/yuki-logo.png?v=3" type="image/png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#19523f">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Kdam+Thmor+Pro&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2-assets/v2.css?v=20261216p">
+</head>
+<body data-page="orders">
+<div id="v2-header"></div>
+<main>
+<section class="wrap track">
+  <div class="ico"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></div>
+  <h1>Track your orders</h1>
+  <p>Enter your Order ID to check the status of your top-up.</p>
+  <form class="box" id="f"><input id="in" placeholder="Order ID" aria-label="Order ID" autocomplete="off"><button>Search</button></form>
+  <div id="result"></div>
+</section>
+</main>
+<div id="v2-footer"></div>
+<script src="/v2-assets/v2.js?v=20261216p"></script>
+<script>
+(function () {
+  var E = window.V2.esc, M = window.V2.money, res = document.getElementById("result"), inp = document.getElementById("in");
+  var pre = new URLSearchParams(location.search).get("order"); if (pre) { inp.value = pre; go(pre); }
+  document.getElementById("f").onsubmit = function (e) { e.preventDefault(); go(inp.value.trim()); };
+  function go(v) {
+    if (!v) { res.textContent = "Enter an Order ID to search."; return; }
+    res.textContent = "Searching…";
+    fetch("/api/orders/track?q=" + encodeURIComponent(v), { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (a) {
+      var o = Array.isArray(a) ? a[0] : null;
+      if (!o) { res.textContent = "No order found for “" + v + "”."; return; }
+      var row = function (k, val) { return val ? "<div><span>" + k + "</span><b>" + E(val) + "</b></div>" : ""; };
+      res.innerHTML = '<div class="order-card">' + row("Order", o.id) + row("Game", o.gameName) + row("Package", o.packName + (o.qty > 1 ? " × " + o.qty : "")) +
+        row("Player ID", o.userId + (o.zoneId ? " (" + o.zoneId + ")" : "")) + row("Total", M(o.total)) +
+        '<div><span>Status</span><b class="st">' + E(String(o.status || "").toUpperCase()) + '</b></div>' + (o.note ? row("Note", o.note) : "") + '<a class="inv-link" href="/invoice/' + encodeURIComponent(o.id) + '">View invoice</a></div>';
+    }).catch(function () { res.textContent = "Could not load. Please try again."; });
+  }
+})();
+</script>
+</body>
+</html>

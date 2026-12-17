@@ -1,0 +1,51 @@
+/* v2 reseller page */
+.rx{max-width:980px;margin:0 auto;padding:24px 0 48px;display:grid;gap:22px}
+.rx-hero{position:relative;overflow:hidden;border-radius:28px;padding:44px 28px;color:#fff;text-align:center;background:radial-gradient(560px 240px at 85% -10%,rgba(61,243,239,.5),transparent 60%),radial-gradient(400px 220px at 0% 110%,rgba(96,251,211,.4),transparent 60%),linear-gradient(135deg,#22d39a,#19523f);box-shadow:0 18px 46px rgba(34,211,154,.45)}
+.rx-hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.06)}
+.rx-hero>*{position:relative;z-index:1}
+.rx-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);font-size:11.5px;font-weight:700;letter-spacing:1.2px}
+.rx-badge svg{width:14px;height:14px}
+.rx-hero h1{font-family:Lexend,"Kdam Thmor Pro",sans-serif;font-weight:700;font-size:clamp(30px,6vw,46px);line-height:1.25;margin:16px 0 6px;text-wrap:balance}
+.rx-hero .en{font-size:15px;opacity:.85;max-width:560px;margin:0 auto 24px;line-height:1.65}
+.rx-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.rx-btn{display:inline-flex;align-items:center;gap:9px;padding:13px 26px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;transition:.2s}
+.rx-btn svg{width:18px;height:18px}
+.rx-btn.pri{background:#fff;color:#22d39a;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.rx-btn.pri:hover{transform:translateY(-2px)}
+.rx-btn.sec{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.rx-btn.sec:hover{background:rgba(255,255,255,.22)}
+.rx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.rx-stats div{padding:14px 8px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.rx-stats b{display:block;font-size:22px;font-weight:800}.rx-stats span{font-size:12px;opacity:.8}
+.rx-h{font-family:Lexend,"Kdam Thmor Pro",sans-serif;font-weight:700;font-size:24px;color:#19523f;margin:0;display:flex;align-items:center;gap:10px}
+.rx-h small{font:600 12.5px Lexend,"Kdam Thmor Pro",sans-serif;opacity:.7;letter-spacing:.4px}
+.rx-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.rx-card{background:#fff;color:#102921;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(16,41,33,.18);transition:.2s}
+.rx-card:hover{transform:translateY(-3px)}
+.rx-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#22d39a,#3df3ef);color:#fff;box-shadow:0 0 18px rgba(61,243,239,.55);margin-bottom:14px}
+.rx-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rx-card b{display:block;font-size:15px;color:#19523f;margin-bottom:6px}
+.rx-card span{font-size:13px;color:#486861;line-height:1.6}
+.rx-steps{background:#fff;color:#102921;border-radius:22px;padding:24px;box-shadow:0 10px 30px rgba(16,41,33,.18);list-style:none;margin:0;display:grid;gap:0}
+.rx-steps li{display:flex;gap:16px;position:relative;padding-bottom:22px}
+.rx-steps li:last-child{padding-bottom:0}
+.rx-steps li::before{content:"";position:absolute;left:19px;top:42px;bottom:2px;width:2px;background:linear-gradient(#96fae8,#dcfdf6)}
+.rx-steps li:last-child::before{display:none}
+.rx-steps em{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;background:linear-gradient(135deg,#22d39a,#3df3ef);box-shadow:0 0 14px rgba(61,243,239,.5)}
+.rx-steps b{display:block;color:#19523f;font-size:15px;margin-bottom:3px}
+.rx-steps span{font-size:13.5px;color:#486861;line-height:1.6}
+.rx-faq{display:grid;gap:10px}
+.rx-faq details{background:#fff;color:#102921;border-radius:16px;padding:0 18px;box-shadow:0 6px 18px rgba(16,41,33,.14)}
+.rx-faq summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:700;color:#19523f;font-size:14.5px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.rx-faq summary::-webkit-details-marker{display:none}
+.rx-faq summary::after{content:"+";font-size:22px;color:#2ae6b0;line-height:1;transition:.2s}
+.rx-faq details[open] summary::after{transform:rotate(45deg)}
+.rx-faq p{margin:0 0 16px;font-size:13.5px;color:#486861;line-height:1.7}
+.rx-end{border-radius:24px;padding:30px 22px;text-align:center;color:#fff;background:linear-gradient(135deg,#0c3628,#1d765a);border:1px solid rgba(127,252,236,.25)}
+.rx-end h2{font-family:Lexend,"Kdam Thmor Pro",sans-serif;font-weight:700;font-size:24px;margin:0 0 6px}
+.rx-end p{margin:0 0 18px;opacity:.8;font-size:14px}
+.rx-end .rx-btn.pri{background:linear-gradient(90deg,#3df3ef,#8ef7dd);color:#0c3628}
+.rx-note{margin-top:14px;font-size:13px;opacity:.8}.rx-note a{color:#7ffcec;font-weight:700}
+@media (max-width:860px){.rx-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.rx-hero{padding:32px 18px;border-radius:22px}.rx-grid{grid-template-columns:1fr}.rx-stats b{font-size:18px}.rx-btn{width:100%;justify-content:center}}
+.rx-card .rx-ic{color:#fff;font-size:0;line-height:0}

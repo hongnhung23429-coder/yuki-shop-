@@ -1,0 +1,826 @@
+
+:root{
+  --bg:#107756;
+  --bg2:#084330;
+  --nav:#218766;
+  --card:#ffffff;
+  --ink:#102921;
+  --mut:#658a82;
+  --blue-navy:#19523f;
+  --blue-main:#22d39a;
+  --blue-bright:#2ae6b0;
+  --blue-sky:#40f1c6;
+  --blue-soft:#effffc;
+  --blue-border:#c1fcf1;
+  --band:#0d825d;
+  --soft:rgba(255,255,255,.08);
+  --txt:#ffffff;
+  --txt-mut:rgba(255,255,255,.75);
+  --gold:#ffc83d;
+}
+:root[data-theme=light]{
+  --bg:#effffc;
+  --bg2:#dcfdf6;
+  --txt:#0b3f2f;
+  --txt-mut:#4c8673;
+  --soft:rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:70px}
+body{
+  font-family:Lexend,"Kdam Thmor Pro",system-ui,sans-serif;
+  background:linear-gradient(var(--bg),var(--bg2));
+  background-attachment:fixed;
+  color:var(--txt);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1216px;margin:0 auto;padding:0 16px;width:100%}
+
+/* HEADER ខៀវទឹកប៊ិច */
+header{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(90deg,#19523f,#22ab7e);
+  color:#fff;
+  backdrop-filter:blur(8px);
+  padding-top:env(safe-area-inset-top,0);
+  box-shadow:0 4px 14px rgba(16,119,86,.25);
+}
+.nav{display:flex;align-items:center;gap:14px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:#fff;letter-spacing:.2px}
+.logo .wm b{color:#64f6da}
+.logo .mark{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.35);background:transparent;flex:none}
+.links{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;height:100%;margin-left:8px}
+.links a{display:flex;align-items:center;gap:7px;height:100%;padding:0 12px;color:rgba(255,255,255,.85);border-bottom:3px solid transparent;transition:.15s}
+.links a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.links a.on{color:#fff;font-weight:700;border-bottom-color:#64f6da;background:rgba(255,255,255,.12)}
+.links svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.search{flex:1;max-width:250px;margin-left:auto;background:rgba(255,255,255,.14);border-radius:10px;padding:9px 14px;font-size:13px;color:#fff;border:1px solid rgba(255,255,255,.18);outline:0;font-family:inherit}
+.search::placeholder{color:rgba(255,255,255,.65)}
+.pill{background:rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.tg-login-btn{text-decoration:none;
+  display:inline-flex;align-items:center;gap:7px;
+  background:linear-gradient(135deg,#3df3ef,#07c2b9);
+  color:#fff;font:700 13px Lexend,"Kdam Thmor Pro",sans-serif;
+  padding:8px 16px;border-radius:99px;
+  border:1.5px solid rgba(255,255,255,.35);
+  box-shadow:0 3px 10px rgba(7,194,185,.35);
+  cursor:pointer;white-space:nowrap;
+}
+.tg-login-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.tg-login-btn svg{width:16px;height:16px;fill:currentColor;flex:none}
+@media(max-width:900px){.links,.search{display:none}.nav{justify-content:space-between}}
+
+/* HERO BANNER */
+.banner{
+  margin:16px 0 16px;
+  border-radius:18px;
+  border:1.5px solid rgba(255,255,255,.25);
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(16,119,86,.35);
+  background:#0d825d;
+}
+.banner img{
+  width:100%;
+  height:auto;
+  max-height:380px;
+  object-fit:cover;
+  display:block;
+}
+
+/* PROMO COUPON BAR នៅក្រោម Banner */
+.promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 26px}
+@media(max-width:760px){.promo-grid{grid-template-columns:1fr}}
+.promo-outer{
+  padding:4px;border-radius:22px;
+  background:linear-gradient(135deg,#64f6da,#2ae6b0,#22d39a);
+  box-shadow:0 6px 18px rgba(16,119,86,.28);
+}
+.promo-card{
+  background:#ffffff;color:#102921;
+  border-radius:18px;border:2px solid #19523f;
+  padding:12px 16px;display:flex;align-items:center;gap:14px;
+}
+.promo-ico{
+  width:46px;height:46px;border-radius:50%;
+  background:#19523f;color:#64f6da;
+  display:grid;place-items:center;flex:none;
+}
+.promo-ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2}
+.promo-info{flex:1;min-width:0}
+.promo-info b{display:block;font-size:15.5px;font-weight:800;color:#19523f}
+.promo-info small{display:block;font-size:12.5px;color:#658a82;margin-top:2px;font-weight:500}
+.promo-info small button{
+  background:none;border:0;padding:0;
+  color:#22d39a;font:700 12.5px Lexend,"Kdam Thmor Pro",sans-serif;
+  text-decoration:underline;cursor:pointer;
+}
+.promo-copy{
+  flex:none;background:linear-gradient(135deg,#2ae6b0,#22d39a);
+  color:#fff;font:800 13.5px Lexend,"Kdam Thmor Pro",sans-serif;
+  padding:10px 18px;border-radius:14px 10px 14px 10px;
+  border:2px solid #19523f;box-shadow:0 3px 0 #19523f;cursor:pointer;
+}
+.promo-copy:hover{filter:brightness(1.08)}
+.promo-copy.copied{background:#07c2b9}
+
+/* HOME GAMES GRID */
+.sec{display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px}
+.sec h2{display:flex;align-items:center;gap:10px;font-size:18px}
+.sec h2 i{width:32px;height:32px;border-radius:10px;background:var(--blue-main);display:grid;place-items:center;font-style:normal;box-shadow:0 3px 0 var(--blue-navy);color:#fff}
+.sec a{font-size:13px;color:var(--txt-mut)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:28px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
+.game{background:var(--card);border:2px solid #fff;border-radius:16px;padding:6px;color:var(--ink);text-align:center;transition:transform .15s;cursor:pointer;display:block}
+.game:hover{transform:translateY(-3px)}
+.game .img{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:28px;color:#fff;position:relative;overflow:hidden}
+.game .tag{position:absolute;top:8px;left:-26px;transform:rotate(-40deg);background:var(--blue-main);font-size:9px;padding:3px 30px}
+.game p{font-size:13px;font-weight:700;margin:8px 0 6px}
+.game .buy{display:block;background:var(--blue-main);color:#fff;border-radius:8px;padding:6px;font-size:12px;font-weight:700}
+
+/* TRUST FEATURES */
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+.feat div{background:#fff;color:var(--ink);border-radius:12px;padding:16px;font-size:13px;display:flex;gap:12px;align-items:center}
+.feat b{display:block;font-size:14px}.feat small{color:#666}
+.feat span{font-size:22px}
+@media(max-width:760px){.feat{grid-template-columns:1fr}}
+.band{background:var(--band);padding:18px 0}
+.band .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.band div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px 10px;text-align:center;font-size:12px;color:#fff}
+.band b{display:block;font-size:14px;margin:6px 0 2px}
+@media(max-width:760px){.band .wrap{grid-template-columns:repeat(2,1fr)}}
+
+/* UX/UI ខាងក្នុង GAME TOP-UP VIEW */
+.topup-view{background:#f1f9f8;color:#102921;padding:20px 0 48px}
+.back-bar{margin-bottom:14px}
+.btn-back{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#fff;color:var(--blue-navy);
+  border:1.5px solid var(--blue-border);
+  padding:8px 14px;border-radius:10px;
+  font:700 13px Lexend,"Kdam Thmor Pro",sans-serif;cursor:pointer;
+}
+.btn-back:hover{background:var(--blue-soft)}
+.main-grid{display:grid;grid-template-columns:1fr 370px;gap:22px;align-items:start}
+@media(max-width:960px){.main-grid{grid-template-columns:1fr}}
+
+.hero-banner{border-radius:18px;overflow:hidden;position:relative;height:200px;background:linear-gradient(125deg,#19523f 0%,#22d39a 55%,#40f1c6 100%);display:flex;align-items:center;padding:24px 32px;color:#fff;box-shadow:0 8px 24px rgba(34,211,154,.18);margin-bottom:16px}
+.hero-tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:99px;font-size:11px;font-weight:700;margin-bottom:8px}
+.hero-banner h1{font-size:clamp(22px,4vw,32px);font-weight:800;line-height:1.15}
+.hero-banner p{font-size:13px;color:#dcfdf6;margin-top:6px}
+
+.t-card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(16,41,33,.05);border:1px solid #e2f0ed;margin-bottom:16px}
+.game-head{display:flex;align-items:center;gap:14px}
+.game-icon{width:62px;height:62px;border-radius:14px;background:linear-gradient(135deg,#22d39a,#3df3ef);display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;flex:none}
+.game-title{font-size:19px;font-weight:800;color:var(--blue-navy);margin-bottom:6px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badges span{font-size:11px;font-weight:600;color:var(--blue-main);background:var(--blue-soft);border:1px solid var(--blue-border);padding:3px 10px;border-radius:99px}
+
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--blue-main);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;flex:none}
+.step-head h2{font-size:16px;font-weight:800;color:var(--blue-navy)}
+.step-line{flex:1;border-bottom:2px dashed #cce0dc}
+
+.id-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}
+@media(max-width:600px){.id-row{grid-template-columns:1fr}}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--blue-main);margin-bottom:5px;text-transform:uppercase}
+.field input{width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #cce0dc;font:600 14px Lexend,"Kdam Thmor Pro",sans-serif;outline:0}
+.field input:focus{border-color:var(--blue-main)}
+.btn-check{align-self:end;height:43px;padding:0 18px;border-radius:12px;border:0;background:var(--blue-main);color:#fff;font:700 13px Lexend,"Kdam Thmor Pro",sans-serif;cursor:pointer}
+.id-msg{margin-top:12px;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.id-msg.warn{background:#fef2f2;border:1px solid #fecaca;color:#dc2626}
+.id-msg.ok{background:#effffc;border:1px solid #96fae8;color:#22d39a}
+
+.cat-bar{display:flex;align-items:center;gap:10px;margin:18px 0 12px}
+.cat-bar:first-of-type{margin-top:4px}
+.cat-bar h3{font-size:12px;font-weight:800;color:var(--blue-navy);letter-spacing:.04em}
+.cat-bar .dash{flex:1;border-bottom:1.5px dashed #cce0dc}
+.cat-bar .cnt{background:var(--blue-soft);color:var(--blue-main);font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px}
+.pkg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:520px){.pkg-grid{grid-template-columns:1fr}}
+.pkg{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--blue-border);background:#fff;cursor:pointer;transition:.15s;text-align:left}
+.pkg.alt{background:#f8fcfb}
+.pkg:hover{border-color:var(--blue-main);transform:translateY(-2px)}
+.pkg.active{border:2px solid var(--blue-main);background:var(--blue-soft)}
+.pkg.active::after{content:"";position:absolute;right:12px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--blue-main) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat;display:grid;place-items:center}
+.ribbon{position:absolute;top:-9px;left:12px;background:linear-gradient(90deg,var(--blue-navy),var(--blue-main));color:#fff;font-size:10px;font-weight:800;padding:2px 9px;border-radius:99px}
+.pkg-ico{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#dcfdf6,#effffc);border:1px solid #c1fcf1;display:grid;place-items:center;font-size:22px;flex:none}
+.pkg-info b{display:block;font-size:13.5px;font-weight:700;color:var(--ink)}
+.pkg-info span{display:block;font-size:15px;font-weight:800;color:var(--blue-main);margin-top:2px}
+
+/* RIGHT SIDEBAR: SELECT PAYMENT */
+.pay-box{position:sticky;top:76px;background:linear-gradient(165deg,#19523f 0%,#218766 60%,#22d39a 100%);color:#fff;border-radius:20px;padding:20px;box-shadow:0 12px 30px rgba(25,82,63,.28)}
+.pay-title{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;margin-bottom:16px}
+.coupon-lbl{font-size:12px;font-weight:600;color:#c1fcf1;margin-bottom:6px;display:block}
+.coupon-wrap{display:flex;background:#fff;border-radius:12px;padding:4px;margin-bottom:16px}
+.coupon-wrap input{flex:1;border:0;outline:0;padding:8px 12px;font:700 13px Lexend,"Kdam Thmor Pro",sans-serif;color:var(--ink);background:transparent}
+.coupon-wrap button{background:var(--blue-main);color:#fff;border:0;border-radius:9px;padding:8px 14px;font:700 12px Lexend,"Kdam Thmor Pro",sans-serif;cursor:pointer}
+.way-lbl{font-size:11px;font-weight:700;letter-spacing:.05em;color:#96fae8;margin-bottom:8px;display:block}
+.pay-opt{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;border:2px solid transparent}
+.pay-opt.on{border-color:#64f6da;background:#effffc}
+.pay-logo{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:11px;color:#fff;flex:none}
+.pay-logo.wallet{background:linear-gradient(135deg,#2ae6b0,#3df3ef)}
+.pay-logo.aba{background:#037578}
+.pay-opt b{display:block;font-size:14px}
+.pay-opt small{font-size:11.5px;color:var(--mut)}
+.pay-opt .arr{margin-left:auto;color:var(--blue-main);font-weight:800}
+.summary{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;margin:12px 0;font-size:13px}
+.summary div{display:flex;justify-content:space-between;margin:4px 0}
+.summary .tot{border-top:1px dashed rgba(255,255,255,.25);padding-top:8px;margin-top:6px;font-weight:800;font-size:15px;color:#96fae8}
+.btn-order{width:100%;padding:14px;border-radius:14px;border:0;background:#fff;color:var(--blue-navy);font:800 15px Lexend,"Kdam Thmor Pro",sans-serif;cursor:pointer}
+.btn-order:hover{background:#dcfdf6}
+.terms{text-align:center;font-size:11px;color:#c1fcf1;margin-top:12px}
+.thanks-badge{margin-top:16px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px dashed rgba(150,250,232,.4);text-align:center}
+.thanks-badge b{display:block;font-size:15px;color:#fff}
+.thanks-badge span{font-size:12px;color:#96fae8}
+
+/* TRACK ORDERS & RESELLER */
+.track{max-width:994px;margin:0 auto;padding:44px 16px 60px;text-align:center}
+.track .ico{width:56px;height:56px;border-radius:14px;background:var(--blue-main);display:grid;place-items:center;margin:0 auto 18px;font-size:24px}
+.track h1{font-size:26px}.track p{color:var(--txt-mut);margin:6px 0 24px;font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:4px;margin-bottom:14px}
+.tabs button{border:0;background:none;color:inherit;font:700 14px Lexend,"Kdam Thmor Pro",sans-serif;padding:14px;border-radius:10px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--blue-main);color:#fff}
+.box{display:flex;gap:10px;background:var(--soft);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px}
+.box input{flex:1;background:#0c4e39;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:14px;color:#fff;font:15px Lexend,"Kdam Thmor Pro",sans-serif;outline:0}
+.box button{background:var(--blue-main);border:0;color:#fff;font:700 14px Lexend,"Kdam Thmor Pro",sans-serif;padding:0 22px;border-radius:10px;cursor:pointer}
+#result{margin-top:16px;font-size:14px;color:var(--txt-mut)}
+
+body.blue-light{background:#dcfdf6;color:#19523f}
+body.blue-light .band{display:none}
+.rs{max-width:760px;margin:0 auto;padding:36px 16px 60px;text-align:center;color:#19523f}
+.rs .badge{display:inline-block;background:#effffc;color:#22d39a;font-size:11px;font-weight:700;padding:5px 12px;border-radius:99px}
+.rs h1{font-size:30px;margin:14px 0 10px}
+.rs>p{color:#486861;font-size:14px;line-height:1.6;max-width:560px;margin:0 auto 22px}
+.apply{display:inline-flex;gap:8px;align-items:center;background:#22d39a;color:#fff;font-weight:700;padding:12px 22px;border-radius:12px}
+.rs .sub{margin:16px 0 28px;font-size:13px;color:#486861}.rs .sub a{color:#22d39a;font-weight:700}
+.rcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.rcards div,.how{background:#f8fcfb;border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.rcards i{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#dcfdf6;color:#22d39a;font-style:normal;font-size:18px;margin-bottom:14px}
+.rcards b{display:block;margin-bottom:6px}.rcards span{font-size:13px;color:#486861;line-height:1.5}
+.how{margin-top:28px;text-align:left}.how h2{font-size:18px;margin-bottom:16px}
+.how li{list-style:none;display:flex;gap:16px;align-items:center;margin:14px 0;font-size:14px}
+.how li em{flex:none;width:32px;height:32px;border-radius:50%;background:#22d39a;color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center}
+@media(max-width:600px){.rcards{grid-template-columns:1fr}}
+
+/* FOOTER & SOCIAL LOGOS */
+footer{margin-top:auto;background:#0a412f;color:#fff;padding:32px 0 0;border-top:1px solid rgba(255,255,255,.1)}
+.cols{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr;gap:24px;font-size:14px}
+.cols h4{font-size:14px;margin-bottom:12px;color:#96fae8}.cols a,.cols li{display:block;list-style:none;margin:8px 0;color:rgba(255,255,255,.78)}
+.cols ul{padding:0;columns:2}
+.soc{display:flex;gap:10px;margin-bottom:14px}
+.soc a{
+  width:38px;height:38px;border-radius:50%;overflow:hidden;
+  display:inline-block;border:1.5px solid rgba(255,255,255,.3);
+  margin:0;transition:transform .15s;
+}
+.soc a:hover{transform:translateY(-2px)}
+.soc img{width:100%;height:100%;object-fit:cover;display:block}
+.accept{text-align:center;border-top:1px solid rgba(255,255,255,.12);margin-top:24px;padding:20px 0;font-size:11px;letter-spacing:.1em}
+.accept span{display:inline-block;margin:10px 4px 0;padding:8px 12px;border-radius:4px;font-weight:800;font-size:11px}
+.copy{text-align:center;border-top:1px solid rgba(255,255,255,.12);padding:14px;font-size:13px;color:rgba(255,255,255,.8)}
+@media(max-width:760px){.cols{grid-template-columns:1fr 1fr}}
+
+/* LIVE CHAT */
+.chat{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0));width:64px;height:64px;border-radius:50%;background:var(--blue-main);border:3px solid #96fae8;display:grid;place-items:center;font-size:10px;font-weight:800;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:30;color:#fff;cursor:pointer}
+#cw{position:fixed;left:16px;bottom:calc(92px + env(safe-area-inset-bottom,0));width:min(400px,calc(100vw - 32px));height:min(580px,calc(100vh - 120px));background:#dcfdf6;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.4);z-index:40;color:#19523f}
+.ch{background:linear-gradient(120deg,#19523f,#22d39a);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.ch .av{width:40px;height:40px;border-radius:12px;background:#fff;overflow:hidden;flex:none;border:1.5px solid #96fae8}
+.ch .av img{width:100%;height:100%;object-fit:cover;display:block}
+.ch b{display:block}.ch small{opacity:.8;font-size:12px}
+.ch button{margin-left:auto;background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+.pin{margin:10px;background:#f8fcfb;border-radius:14px;border-left:4px solid #22d39a;overflow:hidden}
+.pin>button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:10px 14px;text-align:left;font:600 14px inherit;color:#19523f;cursor:pointer}
+.pin small{display:block;color:#22d39a;font-size:10px;font-weight:700}
+.pin .body{max-height:300px;overflow:auto;padding:0 12px 12px;font-size:13px;line-height:1.55}
+.pin ol{padding:0}.pin li{list-style:none;display:flex;gap:10px;margin:10px 0}
+.pin li em{flex:none;width:22px;height:22px;border-radius:50%;background:#22d39a;color:#fff;font:700 11px Lexend,"Kdam Thmor Pro";display:grid;place-items:center;font-style:normal}
+.msgs{flex:1;overflow:auto;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+.empty{margin:auto;text-align:center;color:#486861;font-size:13px;line-height:1.5}
+.empty h3{color:#19523f;font-size:15px;margin:10px 0 4px}
+.empty .av{width:64px;height:64px;border-radius:18px;background:#fff;overflow:hidden;margin:0 auto;border:2px solid #96fae8}
+.empty .av img{width:100%;height:100%;object-fit:cover;display:block}
+.me{align-self:flex-end;background:#22d39a;color:#fff;padding:8px 12px;border-radius:14px 14px 4px 14px;max-width:80%;font-size:14px}
+.cf{display:flex;gap:8px;padding:12px;background:#f8fcfb;align-items:center}
+.cf input{flex:1;border:1px solid #c1fcf1;border-radius:12px;padding:11px 14px;font:14px Lexend,"Kdam Thmor Pro";outline:0;background:#fff}
+.cf button{background:#22d39a;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+
+/* MODALS */
+.modal{position:fixed;inset:0;background:rgba(16,41,33,.68);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:60;padding:16px}
+.modal-card{background:#fff;color:#102921;border-radius:24px;max-width:390px;width:100%;position:relative;padding:26px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.m-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:0;background:#f1f9f8;color:#486861;font-size:15px;font-weight:700;cursor:pointer;display:grid;place-items:center}
+.tg-hex{width:60px;height:54px;margin:0 auto 12px;background:linear-gradient(135deg,#22d39a,#3df3ef);clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);display:grid;place-items:center;color:#fff}
+.tg-hex svg{width:26px;height:26px;fill:currentColor}
+.tg-title{text-align:center;font-size:20px;font-weight:800;color:#19523f;margin-bottom:12px}
+.tg-steps{list-style:none;padding:0 6px;margin-bottom:16px;font-size:14px;color:#34544d;line-height:1.8}
+.tg-open-btn{display:flex;align-items:center;justify-content:center;width:100%;padding:12px;border-radius:99px;background:linear-gradient(90deg,#22d39a,#2ae6b0);color:#fff;font:800 15px Lexend,"Kdam Thmor Pro",sans-serif;border:2px solid #96fae8;margin-bottom:14px}
+.tg-qr{width:168px;height:168px;margin:0 auto 10px;padding:8px;border-radius:16px;border:2px solid #c1fcf1}
+.tg-qr img{width:100%;height:100%;object-fit:contain}
+.how-list{padding-left:18px;font-size:14px;color:#34544d;line-height:1.75;margin-top:8px}
+.qr-box{width:200px;height:200px;margin:12px auto;border:3px solid var(--blue-main);border-radius:16px;display:grid;place-items:center;background:#effffc;font-weight:800;color:var(--blue-navy)}
+[hidden]{display:none!important}
+
+/* ---- v2 additions ---- */
+.tg-login-btn.in{background:linear-gradient(135deg,#22d39a,#2ae6b0)}
+.chat{text-decoration:none}
+.pkg:disabled{opacity:.45;cursor:not-allowed}
+.pkg-ico img{width:100%;height:100%;object-fit:cover;border-radius:11px}
+.game .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.game .img{background:linear-gradient(135deg,#22d39a,#3df3ef)}
+.game small{display:block;font-size:11px;color:#658a82;margin:-2px 0 6px}
+.empty-msg{grid-column:1/-1;text-align:center;color:var(--txt-mut);padding:24px 0}
+.topup-view .err{color:#dc2626;font-size:13px;font-weight:600;margin:8px 0}
+.agree{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#c1fcf1;margin:10px 0}
+.agree input{margin-top:2px}
+.qty-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;font-weight:700;color:var(--blue-navy)}
+.qty-row button{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--blue-border);background:#fff;font-weight:800;cursor:pointer}
+.qr-img{width:220px;height:220px;margin:10px auto;display:block;border:3px solid var(--blue-main);border-radius:16px;padding:6px;background:#fff}
+.order-card{margin-top:16px;background:var(--soft);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;text-align:left;font-size:14px}
+.order-card div{display:flex;justify-content:space-between;gap:12px;margin:6px 0}
+.order-card .st{font-weight:800;color:#96fae8}
+.chat{display:grid}
+body.blue-light header{background:linear-gradient(90deg,#19523f,#22ab7e)}
+/* mobile header fit */
+html,body{overflow-x:hidden}
+@media(max-width:520px){
+  .logo{font-size:15px;white-space:nowrap}
+  .logo .mark{width:32px;height:32px}
+  .pill{display:none}
+  /* tg-login mobile handled below */
+  .nav{gap:8px}
+}
+
+
+/* Logo mark — website logo as circular header icon */
+.logo .mark{
+  width:40px;height:40px;border-radius:50%;object-fit:cover;
+  border:2px solid rgba(255,255,255,.35);background:transparent;flex:none;
+  box-shadow:0 2px 10px rgba(0,0,0,.25);
+}
+.logo .wm{font-size:18px;letter-spacing:.3px}
+/* Telegram / account chip full on mobile */
+.tg-login-btn{
+  max-width:none !important;
+  flex-shrink:0;
+}
+.tg-login-btn .tg-avatar{
+  width:22px;height:22px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.5);
+}
+@media(max-width:520px){
+  .tg-login-btn{padding:8px 12px;max-width:min(70vw,220px)}
+  .tg-login-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+}
+
+
+/* ===== Telegram zone (header) — full CTA + account chip ===== */
+.tg-login-btn{
+  display:inline-flex !important;
+  align-items:center;
+  gap:8px;
+  background:linear-gradient(135deg,#3df3ef,#07c2b9) !important;
+  color:#fff !important;
+  font:700 13px Lexend,"Kdam Thmor Pro",sans-serif;
+  padding:6px 14px 6px 10px !important;
+  border-radius:99px !important;
+  border:1.5px solid rgba(255,255,255,.4) !important;
+  box-shadow:0 3px 12px rgba(7,194,185,.4);
+  text-decoration:none !important;
+  max-width:none !important;
+  flex-shrink:0;
+  line-height:1.15;
+}
+.tg-login-btn svg{width:18px;height:18px;fill:currentColor;flex:none}
+.tg-login-btn .tg-login-text{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-width:0;
+  overflow:hidden;
+}
+.tg-login-btn .tg-login-text b{
+  font-size:13px;
+  font-weight:800;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:42vw;
+}
+.tg-login-btn .tg-login-text small{
+  font-size:10px;
+  font-weight:600;
+  opacity:.9;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:42vw;
+}
+.tg-login-btn.in{
+  background:linear-gradient(135deg,#22d39a,#2ae6b0) !important;
+  padding:5px 12px 5px 6px !important;
+}
+.tg-login-btn .tg-avatar{
+  width:28px;height:28px;border-radius:50%;
+  object-fit:cover;flex:none;
+  border:2px solid rgba(255,255,255,.55);
+  background:#13e4de;
+}
+.tg-login-btn .tg-avatar-fallback{
+  display:grid;place-items:center;
+  width:28px;height:28px;border-radius:50%;
+  background:#079d95;color:#fff;font-weight:800;font-size:13px;
+  border:2px solid rgba(255,255,255,.55);
+}
+@media(max-width:520px){
+  .tg-login-btn{padding:6px 10px 6px 8px !important}
+  .tg-login-btn .tg-login-text b{font-size:12px;max-width:38vw}
+  .tg-login-btn .tg-login-text small{font-size:9px}
+}
+
+
+/* Icon helpers (no emoji) */
+.sec h2 i.ico,.sec h2 .ico{
+  width:32px;height:32px;border-radius:10px;background:var(--blue-main);
+  display:grid;place-items:center;box-shadow:0 3px 0 var(--blue-navy);color:#fff;
+}
+.sec h2 .ico svg{width:16px;height:16px;display:block}
+.feat span.ico{
+  width:40px;height:40px;border-radius:12px;background:var(--blue-soft);
+  color:var(--blue-main);display:grid;place-items:center;flex:none;
+}
+.feat span.ico svg{width:20px;height:20px}
+.band-ico{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:4px;display:inline-block}
+.badges span svg{display:inline-block;vertical-align:-2px;margin-right:3px;stroke:currentColor;fill:none;stroke-width:2}
+.pkg-ico svg{display:block;margin:auto;color:var(--blue-main)}
+.pill svg{display:block}
+
+/* logo: no white plate */
+.logo .mark, img.mark{
+  background:transparent !important;
+  border-color:rgba(255,255,255,.35) !important;
+}
+
+/* polish: footer, track box, mobile fit */
+html,body{overflow-x:hidden}
+footer.foot{display:grid;grid-template-columns:1.2fr 2fr;gap:28px 40px;padding:36px 16px 0;align-items:start}
+footer.foot .logo{display:inline-flex;margin-bottom:10px}
+footer.foot p{margin:0;color:rgba(255,255,255,.7);font-size:14px}
+footer.foot .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+footer.foot .cols b{display:block;margin-bottom:12px;font-size:14px;color:#96fae8;letter-spacing:.3px}
+footer.foot .cols a{display:block;margin:0 0 8px;color:rgba(255,255,255,.85);font-size:14px}
+footer.foot .cols a:hover{color:#fff;text-decoration:underline}
+footer.foot .foot-bot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  border-top:1px solid rgba(255,255,255,.1);margin-top:12px;padding:16px 0 20px;font-size:12px;color:rgba(255,255,255,.6)}
+footer.foot .accept{display:flex;gap:8px}
+footer.foot .accept em{font-style:normal;font-weight:800;color:#fff;padding:5px 12px;border-radius:6px;font-size:11px}
+.box input{min-width:0;flex:1}.box button{flex:none}
+@media(max-width:720px){
+  footer.foot{grid-template-columns:1fr}
+  footer.foot .cols{grid-template-columns:1fr 1fr}
+  .chat{width:52px;height:52px;font-size:9px;left:10px;bottom:12px}
+}
+footer.foot .accept{border:0;margin:0;padding:0;text-align:right}
+
+/* polish: tidy payment title, centre a lone last card on 2-col mobile grid */
+.pay-title{font-weight:800;letter-spacing:.2px}
+.game-head .game-title{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.game-head>div:last-child{min-width:0}
+@media (max-width:560px){
+  .grid{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+  .game{padding:4px;border-width:1.5px;border-radius:12px}
+  .game .img{border-radius:9px;font-size:22px}
+  .game p{font-size:11px;margin:6px 0 4px;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center}
+  .game small{font-size:9.5px}
+  .game .buy{font-size:10.5px;padding:5px 2px;border-radius:6px}
+}
+
+/* Roblox profile card */
+.rbx-card{margin-top:12px;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#ecfdf5;border:1.5px solid #86efac;color:#065f46}
+.rbx-av{position:relative;width:48px;height:48px;border-radius:50%;background:#d1fae5;border:2px solid #34d399;flex:none}
+.rbx-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.rbx-av i{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#10b981;color:#fff;font:700 11px/18px sans-serif;text-align:center;font-style:normal}
+.rbx-info{min-width:0;flex:1}.rbx-info b{display:block;font-size:14px;word-break:break-word}
+.rbx-info b span{font-weight:600;color:#047857}.rbx-info small{font-size:12px;color:#047857;font-weight:600}
+.rbx-ok{flex:none;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;border:1.5px solid #10b981;background:#fff;color:#047857}
+.rbx-card + .id-msg.ok{display:none}
+
+/* Telegram login modal */
+.tgm-back{position:fixed;inset:0;z-index:9999;background:rgba(6,29,22,.65);display:grid;place-items:center;padding:16px}
+.tgm{position:relative;width:100%;max-width:380px;background:#fff;color:#204338;border-radius:22px;padding:28px 22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.tgm-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#eef4f2;font-size:22px;line-height:1;cursor:pointer;color:#33443f}
+.tgm-hex{width:64px;height:64px;margin:0 auto 10px;display:grid;place-items:center;background:#ffd400;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
+.tgm h3{margin:6px 0 12px;font-size:20px;font-weight:800}
+.tgm ol{text-align:left;margin:0 0 16px;padding-left:22px;font-size:14px;line-height:1.8}
+.tgm-go{width:100%;padding:14px;border-radius:999px;border:3px solid #7a4a1f;background:#ffd400;font-weight:800;font-size:16px;font-family:inherit;color:#2a1a00;cursor:pointer}
+.tgm-go:disabled{opacity:.7;cursor:wait}
+.tgm-err{margin:10px 0 0;color:#dc2626;font-size:13px;font-weight:600}
+.tgm-note{margin:12px 0 4px;font-size:12px;color:#667}
+.tgm-help{display:inline-block;margin-top:6px;font-size:13px;color:#445;text-decoration:underline}
+
+/* logo: larger, uncropped (admin logo of any shape), no ring */
+.logo{gap:12px}
+.logo .mark,img.mark{width:48px!important;height:48px!important;border-radius:12px!important;object-fit:contain!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.logo .wm{font-size:20px;line-height:1.1}
+footer.foot .logo .mark{width:56px!important;height:56px!important}
+@media (max-width:720px){.logo .mark,img.mark{width:40px!important;height:40px!important}.logo .wm{font-size:16px}}
+
+/* header: never overflow on narrow screens when logged in */
+.logo{min-width:0;flex:0 1 auto}
+@media (max-width:520px){
+  .tg-login-btn{min-width:0;flex:0 1 auto;max-width:calc(100vw - 140px)}
+  .tg-login-btn .tg-login-text b,.tg-login-btn .tg-login-text small{max-width:100%}
+}
+@media (max-width:360px){.logo .wm{display:none}.tg-login-btn{max-width:calc(100vw - 80px)}}
+
+/* modern live chat button */
+.chat{width:58px!important;height:58px!important;border:0!important;position:fixed;background:linear-gradient(135deg,#3df3ef,#2ae6b0 55%,#4ae1b7)!important;box-shadow:0 8px 24px rgba(42,230,176,.55),inset 0 1px 0 rgba(255,255,255,.35)!important;display:grid;place-items:center;transition:transform .18s}
+.chat:hover{transform:scale(1.08)}
+.chat svg{display:block}
+.chat-dot{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+.chat::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(61,243,239,.6);animation:chatPulse 2.4s infinite}
+@keyframes chatPulse{70%{box-shadow:0 0 0 14px rgba(61,243,239,0)}100%{box-shadow:0 0 0 0 rgba(61,243,239,0)}}
+@media (prefers-reduced-motion:reduce){.chat::before{animation:none}}
+@media (max-width:720px){.chat{width:52px!important;height:52px!important}.chat svg{width:25px;height:25px}}
+
+/* Fonts: Lexend (English/numbers) + Kdam Thmor Pro (Khmer, single weight → no faux bold) */
+:root{--font-display:Lexend,"Kdam Thmor Pro",Lexend,"Kdam Thmor Pro",system-ui,sans-serif}
+.sec h2,.hero-banner h1,.step-head h2,.pay-title,.tgm h3,.game-title,footer.foot .cols b,.t-card h2,.logo .wm{font-family:var(--font-display);font-weight:400;letter-spacing:.4px}
+.sec h2{font-size:22px}.hero-banner h1{font-size:clamp(26px,5vw,38px)}.step-head h2{font-size:19px}
+
+/* Site-wide font: Lexend + Kdam Thmor Pro; no synthetic bold on the single-weight Khmer font */
+html,body,input,button,select,textarea,.field label,.id-msg,.pay-opt,.tgm,.rbx-card,.search{font-family:Lexend,"Kdam Thmor Pro",system-ui,sans-serif!important}
+*{font-synthesis:none}
+body{letter-spacing:.2px}
+
+/* Icon style: Glow (outline + soft glow) — applied to every inline icon */
+svg:not(.noglow){filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 65%,transparent))}
+.tgm-hex svg,.rbx-av svg{filter:none}
+.nav svg,header svg,.band svg,.feat svg,.badges svg,.sec svg,.t-card svg,.pay-box svg,footer svg,.chat svg{stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-data:reduce){svg{filter:none}}
+@media (max-width:520px){.tg-login-btn{max-width:calc(100vw - 176px)}}
+@media (max-width:360px){.tg-login-btn{max-width:calc(100vw - 84px)}}
+@media (max-width:420px){.logo .wm{font-size:14px}.logo{gap:8px}}
+
+/* packages: always 2 per row (also on mobile); a lone package spans the full row */
+.pkg-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+.pkg-cell:only-child{grid-column:1/-1}
+.pkg{min-width:0}.pkg-info{min-width:0}.pkg-info b{overflow-wrap:anywhere}
+@media (max-width:520px){
+  .pkg{padding:10px;gap:8px;border-radius:12px;flex-direction:column;align-items:flex-start;text-align:left}
+  .pkg:only-child{flex-direction:row;align-items:center}
+  .pkg-ico{width:36px;height:36px;border-radius:10px}
+  .pkg-info b{font-size:12.5px;line-height:1.3}.pkg-info span{font-size:14px}
+  .pkg.active::after{right:8px;top:8px;width:18px;height:18px}
+}
+
+/* header: never wrap nav labels or the wordmark (wider display font) */
+.logo .wm,#v2-header nav a,header nav a{white-space:nowrap}
+@media (max-width:1180px){#v2-header nav a,header nav a{padding-left:10px;padding-right:10px;font-size:13px}}
+@media (max-width:1000px){.search{max-width:170px}}
+@media (max-width:1240px){.logo .wm{font-size:15px}.logo .mark,img.mark{width:40px!important;height:40px!important}.logo{gap:8px}}
+
+/* Banner slider */
+.banner{position:relative;aspect-ratio:var(--bn-ratio,16/6);max-height:380px;overflow:hidden}
+.banner .bn-track{position:absolute;inset:0}
+.banner .bn-track img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.banner .bn-track img.on{opacity:1}
+.banner:not(.multi) .bn-track img{position:static;opacity:1;height:auto}
+.bn-nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(16,41,33,.45);color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:2;backdrop-filter:blur(4px);display:none}
+.bn-nav.prev{left:10px}.bn-nav.next{right:10px}
+@media (hover:hover) and (min-width:760px){.bn-nav{display:block}.bn-nav:hover{background:rgba(16,41,33,.7)}}
+.bn-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:7px;z-index:2}
+.bn-dots button{width:8px;height:8px;padding:0;border-radius:99px;border:0;background:rgba(255,255,255,.55);cursor:pointer;transition:.25s}
+.bn-dots button.on{width:22px;background:#fff}
+@media (max-width:640px){.banner{border-radius:14px;margin-top:12px}}
+
+/* header: site name beside the logo is always visible; make room by shrinking search / nav */
+.logo .wm{display:inline!important}
+@media (max-width:1240px){.search{max-width:150px}}
+@media (max-width:1120px){.search{display:none}}
+@media (max-width:360px){.logo .wm{display:none!important}}
+.inv-link{display:inline-block;margin-top:12px;padding:9px 18px;border-radius:999px;background:#2ae6b0;color:#fff!important;font-weight:700;font-size:13.5px;text-decoration:none}
+
+/* KHQR payment card */
+.kq{width:100%;max-width:380px;background:#fff;color:#102921;border-radius:26px;overflow:hidden;box-shadow:0 28px 70px rgba(0,0,0,.5);max-height:calc(100dvh - 24px);overflow-y:auto}
+.kq-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:linear-gradient(135deg,#e11d2e,#b91c1c);color:#fff}
+.kq-badge{font-weight:800;letter-spacing:2px;font-size:20px;padding:2px 12px;border:2px solid rgba(255,255,255,.85);border-radius:8px}
+.kq-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:15px;cursor:pointer}
+.kq-body{padding:18px 20px 12px;text-align:center;background:linear-gradient(#fff3f3,#fff)}
+.kq-merchant{font-size:13px;font-weight:700;letter-spacing:1.4px;color:#7f1d1d;text-transform:uppercase}
+.kq-amt{display:flex;justify-content:center;align-items:baseline;gap:4px;margin:4px 0;color:#102921;font-variant-numeric:tabular-nums}
+.kq-amt small{font-size:22px;font-weight:700}.kq-amt span{font-size:44px;font-weight:800;line-height:1.1}.kq-amt em{font-style:normal;font-size:13px;font-weight:700;color:#658a82;margin-left:4px}
+.kq-desc{font-size:12.5px;color:#658a82;overflow-wrap:anywhere}
+.kq-tear{position:relative;display:flex;align-items:center;margin:2px 0}.kq-tear span{flex:1;border-top:2px dashed #e2f0ed;margin:0 6px}
+.kq-tear i{width:18px;height:18px;border-radius:50%;background:rgba(16,41,33,.68);margin:0 -9px;flex:none}
+.kq-qrwrap{padding:6px 20px 20px;text-align:center}
+.kq-frame{position:relative;width:236px;max-width:100%;margin:8px auto 10px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 0 2px #fee2e2,0 10px 26px rgba(185,28,28,.15)}
+.kq-frame .qr-img{width:100%;height:auto;margin:0;border:0;padding:0;border-radius:6px;display:block}
+.kq-timer{margin:0 0 8px;font-size:13px;color:#486861}.kq-timer b{color:#b91c1c;font-variant-numeric:tabular-nums}.kq-timer.exp{color:#b91c1c;font-weight:700}
+.kq-status{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#f1f9f8;color:#486861;font-size:13px;font-weight:700;margin-bottom:12px}
+.kq-dot{width:9px;height:9px;border-radius:50%;background:#f59e0b;animation:kqp 1.4s infinite}@keyframes kqp{50%{opacity:.25}}
+.kq-status.ok{background:#dcfce7;color:#047857}.kq-status.ok .kq-dot{background:#10b981;animation:none}
+.kq-status.bad{background:#fee2e2;color:#b91c1c}.kq-status.bad .kq-dot{background:#dc2626;animation:none}
+.kq-btn{display:flex;align-items:center;justify-content:center;width:100%;padding:13px;border-radius:999px;background:linear-gradient(90deg,#22d39a,#2ae6b0);color:#fff;font-weight:800;font-size:15px;text-decoration:none;margin-bottom:8px}
+.kq-btn.ghost{background:#f1f9f8;color:#22d39a}
+.kq-note{margin:10px 0 4px;font-size:12px;color:#658a82;line-height:1.7}.kq-note span{color:#95b7b0}.kq-ref{margin:4px 0 0;font-size:11.5px;color:#95b7b0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){.kq-dot{animation:none}}
+@media (max-width:640px){footer.foot .foot-bot{flex-direction:column;align-items:flex-start}}
+/* STANDARD DEV CREDIT + UX */
+footer.foot .dev-line{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:8px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#95d6c4}
+footer.foot .dev-line a{display:inline-flex;align-items:center;gap:6px;color:#7ffcec;font-weight:700;text-decoration:none;padding:4px 6px;border-radius:8px}
+footer.foot .dev-line a:hover{color:#fff;background:rgba(127,252,236,.14)}
+.to-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:#22ab7e;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 22px rgba(16,41,33,.4);transition:transform .2s,background .2s}
+.to-top[hidden]{display:none}
+.to-top:hover{transform:translateY(-3px);background:#2ae6b0}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #7ffcec;outline-offset:2px;border-radius:8px}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:640px){footer.foot .dev-line{flex-wrap:wrap;font-size:12.5px}}
+
+/* TERMUX-STYLE DEV CREDIT */
+.termux-dev{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:12px;row-gap:6px;padding:18px 16px 20px;background:linear-gradient(180deg,#050807,#000);border-top:1px solid #1d3a2a;color:#d6d6d6;text-decoration:none;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:14px;box-shadow:inset 0 1px 0 rgba(61,220,132,.18),0 -10px 30px rgba(61,220,132,.06)}
+.termux-dev .tx-ico{grid-row:1;width:30px;height:30px;color:#3ddc84;display:grid;place-items:center;filter:drop-shadow(0 0 7px rgba(61,220,132,.6))}
+.termux-dev .tx-txt{grid-row:1;white-space:nowrap}
+.termux-dev .tx-p{color:#3ddc84;font-weight:700}
+.termux-dev b{color:#fff}
+.termux-dev .tx-cur{display:inline-block;width:8px;height:15px;background:#3ddc84;margin-left:5px;vertical-align:-2px;animation:txblink 1s steps(1) infinite}
+.termux-dev .tx-sub{flex:0 0 100%;text-align:center;white-space:nowrap;font-size:12px;color:#7d8a82}
+.termux-dev .tx-sub u{color:#3ddc84;text-underline-offset:3px}
+.termux-dev:hover b,.termux-dev:hover .tx-sub u{color:#7dffb2}
+@keyframes txblink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.termux-dev .tx-cur{animation:none}}
+@media (max-width:640px){.termux-dev{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px));font-size:13px}.termux-dev .tx-sub{padding-left:0}}
+@media (max-width:380px){.termux-dev{font-size:12px;column-gap:9px}.termux-dev .tx-sub{font-size:11px}}
+
+/* player card after Check ID (all games) */
+.pl-card{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#ecfdf5;border:1.5px solid #86efac;color:#065f46}
+.pl-card.soft{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.pl-ico{flex:none;width:52px;height:52px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#22d39a,#3df3ef);color:#fff;font-weight:800;font-size:16px}
+.pl-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.pl-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.pl-info small{font-size:11.5px;font-weight:700;letter-spacing:.04em;opacity:.8;text-transform:uppercase}
+.pl-info b{font-size:17px;line-height:1.25;word-break:break-word;color:#064e3b}
+.pl-card.soft .pl-info b{color:#78350f}
+.pl-info span{font-size:12px;font-weight:600;opacity:.85;word-break:break-word}
+.pl-ok{flex:none;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;border:1.5px solid currentColor;background:#fff}
+.pl-card + .id-msg.ok{display:none}
+@media (max-width:420px){.pl-card{flex-wrap:wrap}.pl-ok{order:3}}
+
+/* package quantity stepper */
+.pkg-cell{position:relative;min-width:0}
+.pkg-cell .pkg{width:100%;height:100%}
+.pkg-cell.active{grid-column:1/-1}
+.pkg-cell.active .pkg{padding-right:150px}
+.pkg-cell.active .pkg::after{display:none}
+.qty{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:#22d39a;color:#fff;box-shadow:0 6px 14px rgba(34,211,154,.35)}
+.qty output{min-width:30px;text-align:center;font-weight:800;font-size:15px}
+.qty-b{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:20px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.qty-b:hover:not(:disabled){background:rgba(255,255,255,.35)}
+.qty-b:active:not(:disabled){transform:scale(.92)}
+.qty-b:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:380px){.pkg-cell.active .pkg{padding-right:136px}.qty-b{width:32px;height:32px}}
+
+/* per-game banner from admin + notes under username */
+.hero-banner.has-img{background:#0d5a41}
+.hero-banner .hb-imgs,.hero-banner .hb-shade{position:absolute;inset:0}
+.hero-banner .hb-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.hero-banner .hb-img.on{opacity:1}
+.hero-banner .hb-shade{background:linear-gradient(90deg,rgba(10,68,49,.78),rgba(10,68,49,.25) 70%,rgba(10,68,49,.05))}
+.hero-banner>div:not(.hb-imgs):not(.hb-dots){position:relative;z-index:1}
+.hb-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;z-index:2}
+.hb-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:.25s}
+.hb-dots i.on{width:20px;border-radius:99px;background:#fff}
+.gm-notes{margin-top:12px;padding:12px 14px;border-radius:14px;background:#effffc;border:1px solid #c1fcf1;color:#218766}
+.gm-notes-h{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;color:#22d39a}
+.gm-notes ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gm-notes li{position:relative;padding-left:18px;font-size:13px;line-height:1.6;font-weight:600}
+.gm-notes li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:#2ae6b0}
+.gm-notes li.warn{color:#92400e}
+.gm-notes li.warn::before{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+/* banner image = picture only (no text overlay) */
+.hero-banner.has-img>div:not(.hb-imgs):not(.hb-dots){display:none}
+.hero-banner.has-img .hb-shade{display:none}
+
+.rbx-av i.ico-check{position:absolute;right:4px;bottom:4px;width:18px;height:18px;border-radius:50%;background:var(--blue-main);color:#fff;display:grid;place-items:center}
+.rbx-av i.ico-check svg{display:block}
+
+/* KHQR sheet v3 — ABA PayWay style */
+.kq-col{width:100%;max-width:380px;display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.kq-pw{align-self:flex-end;height:14px;width:auto;margin:0 20px 14px 0}
+.kq-col .kq{position:relative;border-radius:22px;max-height:none;flex:1;min-height:0}
+.kq-head{background:#e1232e;justify-content:center;min-height:72px;position:relative}
+.kq-wm{height:40px;width:auto;display:block}
+.kq-x{position:absolute;right:12px;top:14px}
+.kq-col .kq::after{content:"";position:absolute;right:0;top:72px;border-top:28px solid #e1232e;border-left:28px solid transparent;pointer-events:none}
+.kq-body{text-align:left;background:#fff;padding:20px 22px 14px}
+.kq-merchant{font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:#0c392d}
+.kq-amt{justify-content:flex-start;gap:12px;margin:6px 0 4px}.kq-amt small{display:none}.kq-amt span{font-size:40px;font-weight:800}.kq-amt em{font-size:15px;font-weight:500;color:#0c392d;margin-left:0}
+.kq-tear i{display:none}.kq-tear span{margin:0;border-top:2px dashed #c9dcd7}
+.kq-frame{width:248px;padding:0;margin:14px auto 6px;box-shadow:none;border-radius:0}
+.kq-frame::after{content:"";position:absolute;left:50%;top:50%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff url(/payments/khqr-mark.png) center/84% no-repeat;box-shadow:0 0 0 3px #fff}
+.kq-scan{font-weight:700;font-size:18px;margin-top:12px;color:#0c392d}
+.kq-or{color:#6c8b83;margin:6px 0;font-size:15px}
+.kq-dl{display:inline-flex;gap:8px;align-items:center;color:#128d9c;font-size:17px;font-weight:700;text-decoration:none;padding:4px 8px}
+.kq-dl[hidden]{display:none}
+.kq-note{color:#6c8b83;font-size:13.5px;margin:10px 0 14px}.kq-note span{color:#8caca4}
+
+/* KHQR bottom sheet */
+.modal:has(.kq-col){place-items:end center;padding:0;background:rgba(16,41,33,.62)}
+.kq-col{max-width:480px;max-height:100dvh;animation:kqup .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes kqup{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+.kq-col .kq{border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0)}
+.kq-col .kq::after{top:72px}
+.kq-pw{height:15px;margin:0 22px 14px 0}
+.kq-head{min-height:84px}.kq-wm{height:44px}.kq-col .kq::after{top:84px;border-top-width:34px;border-left-width:34px}
+.kq-body{padding:22px 26px 16px}
+.kq-amt span{font-size:44px}
+.kq-frame{width:min(66vw,260px)}
+.kq-qrwrap{padding:8px 24px calc(22px + env(safe-area-inset-bottom,0px))}
+.kq-status{margin-top:4px}
+@media (min-width:600px){.modal:has(.kq-col){place-items:center;padding:16px}.kq-col .kq{border-radius:26px}}
+@media (prefers-reduced-motion:reduce){.kq-col{animation:none}}
+/* KHQR full width fix */
+.kq-col .kq{max-width:none;width:100%}
+@media (min-width:600px){.kq-col .kq{max-width:none}}
+
+/* KHQR sizes matched to ABA PayWay sheet (375pt wide reference) */
+.kq-col{justify-content:flex-end;min-height:0}
+.kq-pw{height:12.5px;margin:0 21px 20px 0}
+.kq-col .kq{border-radius:22px 22px 0 0;min-height:calc(100dvh - 190px)}
+.kq-head{min-height:62px;height:62px}
+.kq-wm{height:18px}
+.kq-x{width:28px;height:28px;font-size:12px;top:17px;right:12px}
+.kq-col .kq::after{top:62px;border-top-width:22px;border-left-width:22px}
+.kq-body{padding:22px max(26px,24vw) 14px}
+.kq-merchant{font-size:11px;font-weight:500}
+.kq-amt{gap:13px;margin:12px 0 4px}.kq-amt span{font-size:22px;line-height:1.2}.kq-amt em{font-size:9px}
+.kq-desc{font-size:10.5px;margin-top:2px}
+.kq-frame{width:192px;max-width:60vw;margin:7px auto 0}
+.kq-frame::after{width:19%}
+.kq-scan{font-size:13.5px;margin-top:13px}
+.kq-or{font-size:13px;margin:10px 0 8px}
+.kq-dl{font-size:14.5px;color:#33aebf}
+.kq-note{font-size:12px;line-height:1.5;margin:12px auto 12px;max-width:260px}.kq-note span{display:block;font-size:11px;margin-top:2px}
+.kq-timer{font-size:11.5px;margin:0 0 6px}
+.kq-status{font-size:11.5px;padding:6px 12px;margin-bottom:8px}
+.kq-ref{font-size:10.5px}
+@media (min-width:600px){.kq-body{padding:22px 40px 14px}.kq-col .kq{min-height:0}.kq-pw{margin-bottom:14px}.kq-col{justify-content:center}}
+
+/* Bakong/KHQR mark on QR: no white ring/background */
+.kq-frame::after{background:url(/payments/khqr-mark.png) center/100% no-repeat;box-shadow:none;border-radius:50%}
+
+.kq-frame::after{width:20%}
+
+/* payment method row: ABA + KHQR logos */
+.pay-logos{display:flex;gap:6px;flex:none}
+.pay-logos img{height:30px;width:auto;display:block;border-radius:6px}
+.pay-logos img{height:34px}
+footer.foot .accept img{height:26px;width:auto;display:block;border-radius:5px}
+
+html{font-synthesis:none}
+
+/* Thank-you badge (order summary) */
+.thanks-badge{display:flex;align-items:center;gap:12px;text-align:left;margin-top:16px;padding:12px 14px;border-radius:16px;border:1px solid rgba(150,250,232,.35);background:linear-gradient(135deg,rgba(64,241,198,.28),rgba(61,243,239,.10));box-shadow:0 8px 24px rgba(3,22,16,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+.tb-logo{width:46px;height:46px;border-radius:12px;object-fit:contain;flex:none;background:rgba(255,255,255,.1);padding:3px}
+.tb-txt{min-width:0}
+.thanks-badge b{display:block;font-size:16px;letter-spacing:.08em;background:linear-gradient(90deg,#fff,#96fae8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.thanks-badge span{display:block;margin-top:2px;font-size:12.5px;color:#c8fef1;line-height:1.4}
+.tb-heart{font-style:normal;color:#fb7185;display:inline-block;animation:tbBeat 1.6s ease-in-out infinite}
+@keyframes tbBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.tb-heart{animation:none}}
+
+/* arrow icon (replaces the text arrow) */
+.go-ic{display:inline-block;vertical-align:-3px;margin-left:4px;transition:transform .18s}
+.btn-order:hover .go-ic{transform:translateX(3px)}
+
+/* SVG icons replacing text glyphs (arrows, close, check) */
+.ic{display:inline-block;vertical-align:-3px;flex:none}
+.btn-back .ic,.btn-check .ic{vertical-align:-3px}
+.pay-opt .arr .ic{vertical-align:middle}
+.kq-x .ic,.tgm-x .ic,#wl-x .ic{display:block;margin:auto}
+
+/* Mobile drawer menu */
+.burger{display:none;width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;cursor:pointer;align-items:center;justify-content:center;flex:none;padding:0}
+.burger svg,.dr-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(max-width:900px){.burger{display:inline-flex}}
+.dr{position:fixed;inset:0;z-index:50;visibility:hidden;pointer-events:none}
+.dr.open{visibility:visible;pointer-events:auto}
+.dr-back{position:absolute;inset:0;background:rgba(6,39,29,.55);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s}
+.dr.open .dr-back{opacity:1}
+.dr-panel{position:absolute;top:0;left:0;bottom:0;width:min(82vw,320px);display:flex;flex-direction:column;background:linear-gradient(180deg,#115a43,#0b3f2f);color:#f1fffb;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:8px 0 30px rgba(0,0,0,.4);padding-bottom:env(safe-area-inset-bottom,0px)}
+.dr.open .dr-panel{transform:none}
+.dr-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.dr-top .logo{color:#fff}
+.dr-x{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.dr-nav{flex:1;overflow-y:auto;padding:10px 10px}
+.dr-nav a{display:flex;align-items:center;gap:14px;padding:13px 12px;border-radius:12px;color:#f1fffb;font-weight:600;font-size:15px;text-decoration:none}
+.dr-nav a:hover,.dr-nav a:active{background:rgba(255,255,255,.1)}
+.dr-nav a svg{width:20px;height:20px;fill:none;stroke:#80f9f5;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dr-h{display:block;margin:14px 12px 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a1e6cf}
+.dr-bot{padding:12px 14px 14px;border-top:1px solid rgba(255,255,255,.12)}
+.dr-login{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px;border-radius:14px;background:linear-gradient(135deg,#2ae6b0,#3df3ef);color:#fff;font-weight:700;text-decoration:none}
+.dr-login svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.dr-back,.dr-panel{transition:none}}
+@media (max-width:460px){.logo .wm{display:none!important}.tg-login-btn{max-width:none!important}}

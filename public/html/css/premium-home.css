@@ -1,0 +1,47 @@
+/* YUKI premium home v1 — additive polish, loaded last */
+:root{--pp-bg:#071611;--pp-bg2:#0d251e;--pp-card:#102f25;--pp-line:rgba(123,252,220,.14);--pp-blue:#40f1c6;--pp-cyan:#3df3ef}
+html,body{background:var(--pp-bg)!important}
+body{background:radial-gradient(70% 45% at 85% -8%,rgba(64,241,198,.22),transparent 62%),radial-gradient(55% 40% at -5% 12%,rgba(61,243,239,.12),transparent 60%),linear-gradient(180deg,#071611,#0b231c 55%,#071611)!important;background-attachment:fixed!important}
+/* header */
+body>header,header.sticky{background:rgba(9,27,21,.72)!important;backdrop-filter:blur(18px) saturate(1.5)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;border-bottom:1px solid var(--pp-line)!important;box-shadow:0 10px 30px -22px #000}
+header.sticky nav a{border-radius:12px;transition:background .2s,color .2s}
+header.sticky nav a:hover{background:rgba(64,241,198,.14)!important}
+/* banner */
+.slide-banner-image,.pg-bar{border-radius:0}
+.slide-banner-image{object-fit:cover}
+section:has(.slide-banner-image),div:has(>.slide-banner-image){border-radius:28px!important;overflow:hidden}
+section:has(.slide-banner-image){box-shadow:0 30px 70px -36px rgba(64,241,198,.7),0 0 0 1px var(--pp-line)}
+@media(max-width:640px){section:has(.slide-banner-image),div:has(>.slide-banner-image){border-radius:20px!important}}
+/* categories + headings */
+.catalog-categories{border-bottom:1px solid var(--pp-line)!important}
+.catalog-categories__item{transition:transform .2s}.catalog-categories__item:hover{transform:translateY(-3px)}
+.catalog-categories__all{background:rgba(64,241,198,.1)!important;border:1px solid var(--pp-line)!important;border-radius:999px!important;color:#d0fef4!important;transition:.2s}
+.catalog-categories__all:hover{background:rgba(64,241,198,.22)!important}
+.all-games-heading__row,.featured-heading__row{position:relative}
+.featured-heading__orbit,.all-games-heading__icon-badge,.featured-heading__icon-badge{box-shadow:0 0 0 1px var(--pp-line),0 10px 24px -10px var(--pp-blue)}
+/* game cards */
+.pp-game-card{position:relative;background:linear-gradient(180deg,rgba(19,61,48,.9),rgba(11,35,28,.96))!important;border:1px solid var(--pp-line)!important;border-radius:22px!important;overflow:hidden;box-shadow:0 18px 40px -26px #000,0 1px 0 rgba(255,255,255,.06) inset!important;transition:transform .28s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .28s!important;animation:none}
+.pp-game-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.1),transparent 35%);opacity:.6}
+.pp-game-card:hover{transform:translateY(-6px)!important;border-color:rgba(100,246,218,.6)!important;box-shadow:0 28px 50px -26px var(--pp-blue),0 0 0 1px rgba(100,246,218,.35)!important}
+.pp-game-art{transition:transform .6s cubic-bezier(.2,.7,.2,1)}.pp-game-card:hover .pp-game-art{transform:scale(1.06)}
+.pp-game-art img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}.pp-game-card:hover .pp-game-art img{transform:scale(1.07)}
+.pp-game-body{position:relative;z-index:1}
+.pp-game-name{letter-spacing:-.01em}
+.pp-game-from{color:#91ecd6!important}
+.pp-game-cta{border-radius:13px!important;font-weight:800!important;letter-spacing:.04em;background:linear-gradient(135deg,#2ae6b0,#3df3ef)!important;border:0!important;box-shadow:0 12px 24px -12px var(--pp-blue),0 1px 0 rgba(255,255,255,.35) inset!important;transition:filter .2s,transform .15s!important}
+.pp-game-cta:hover{filter:brightness(1.12)}.pp-game-cta:active{transform:scale(.97)}
+.pp-game-badge{border-radius:999px!important;backdrop-filter:blur(6px)}
+@keyframes ppUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pp-game-card:nth-child(2){animation-delay:.04s}.pp-game-card:nth-child(3){animation-delay:.08s}.pp-game-card:nth-child(4){animation-delay:.12s}.pp-game-card:nth-child(5){animation-delay:.16s}.pp-game-card:nth-child(6){animation-delay:.2s}.pp-game-card:nth-child(n+7){animation-delay:.24s}
+/* footer */
+footer{background:linear-gradient(180deg,transparent,rgba(5,20,15,.95) 40%)!important;border-top:1px solid var(--pp-line)!important;box-shadow:none!important;color:#a0d5c8}
+footer a{color:#80fce4!important}
+/* search */
+header input[type=search],header input[type=text]{background:rgba(255,255,255,.06)!important;border:1px solid var(--pp-line)!important;border-radius:14px!important}
+header input:focus{border-color:var(--pp-blue)!important;box-shadow:0 0 0 4px rgba(64,241,198,.2)!important}
+@media(prefers-reduced-motion:reduce){.pp-game-card{animation:none!important;transition:none!important}}
+
+/* force visible — Safari can leave opacity:0 after failed entrance anim */
+.pp-game-card,.pp-game-name,.pp-game-art{opacity:1!important;visibility:visible!important;transform:none!important}
+.entrance-animate{opacity:1!important;transform:none!important}
+.entrance-animate.is-visible{opacity:1!important}

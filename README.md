@@ -1,0 +1,28 @@
+# Yuki Store
+
+Full storefront + admin, forked from the Porpor Topup codebase (React + Express) and re-skinned
+(violet / sakura palette, Yuki branding) with two integrations swapped in:
+
+| Part | Provider |
+|---|---|
+| **Payments (KHQR)** | **khqrpay.site** — `server/khqrpay.js` (drop-in for the old RielPay module: same interface) |
+| **Game top-up supplier** | **Kairozen Store reseller API** — `server/foxTopup.js` (transport rewritten; id/`fox` provider name kept so the storefront, admin selection and fulfilment code keep working) |
+
+Other suppliers from the original code (Khmer TopUp, Anajak, Bay2Game) stay in the code but are inactive unless you set their keys.
+
+## ENV (Render → Environment; never commit keys)
+`KQP_API_KEY` (required) · `KQP_RAIL=aba|bakong` · `KQP_WEBHOOK_SECRET` (optional) · `PUBLIC_BASE_URL`
+`KAIROZEN_UID` + `KAIROZEN_API_KEY` · `ADMIN_PASSWORD` · `ADMIN_PATH` · `DATA_DIR=/var/data` · `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID`
+Webhook (optional): `POST /api/webhook/khqrpay` — the body is never trusted; the server re-checks the payment with khqrpay.site.
+
+## Run
+`npm install && npm run build && npm start` (Render does this via `render-build.sh`).
+
+## Admin
+Path is `ADMIN_PATH` (default shown in `server/index.js`). Services → **Kairozen Store**: pull games, enable, set markup %.
+Banners live in Admin → Settings/Services (original porpor banner manager).
+
+## Notes
+- Telegram bot username defaults to `YukiStoreBot` and the reseller contact to `@smos_sne1` — change them in Admin → Settings.
+- Replace `YOUR-DOMAIN` placeholders when you have a domain.
+- The original author's branding (logo/banner) was replaced; `public/images/yuki-logo.png` is the new mark.

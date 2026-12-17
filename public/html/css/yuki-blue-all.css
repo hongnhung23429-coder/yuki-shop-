@@ -1,0 +1,99 @@
+/* YUKI BLUE ALL v2 — every accent is electric blue */
+:root, html, body, .ad {
+  --site-color-accent: #22dab0 !important;
+  --site-color-link: #62fbe4 !important;
+  --site-color-gradient-start: #22dab0 !important;
+  --site-color-gradient-end: #62fbe4 !important;
+  --site-color-text-light: #e9fef9 !important;
+  --site-color-text-dark: #baf3e9 !important;
+  --natsu-brand-gold: #62fbe4 !important;
+  --natsu-brand-start: #22dab0 !important;
+  --natsu-brand-end: #62fbe4 !important;
+  --daddy-light-purple: #22dab0 !important;
+  --daddy-orange: #62fbe4 !important;
+  --daddy-link: #62fbe4 !important;
+  --daddy-text-light: #e9fef9 !important;
+  --daddy-text-darker: #baf3e9 !important;
+  --primary-color: linear-gradient(90deg, #22dab0, #62fbe4) !important;
+  --primary: #22dab0 !important;
+  --primary-2: #62fbe4 !important;
+  --gold: #62fbe4 !important;
+  --gold-2: #22dab0 !important;
+  --ad-amber: #22dab0 !important;
+  --ad-amber-soft: #145a4b !important;
+  --ad-blue: #22dab0 !important;
+}
+
+/* CTAs / buttons */
+.pp-game-cta,
+.game-cta,
+.game-cta.on,
+button.checkout-btn--pay,
+.checkout-btn--pay,
+.checkout-btn,
+.pk-bar__pay,
+.customer-login-action__core,
+a.customer-login-telegram,
+.pk-item.is-selected,
+.pk-item[data-selected="true"],
+.bg-primary,
+body .bg-primary {
+  background: linear-gradient(90deg, #22dab0, #62fbe4) !important;
+  background-image: linear-gradient(90deg, #22dab0, #62fbe4) !important;
+  border-color: #22dab0 !important;
+  color: #ffffff !important;
+}
+
+.pp-game-badge,
+.pk-ribbon,
+.pk-coin,
+.pk-head__count {
+  background: #22dab0 !important;
+  color: #ffffff !important;
+  border-color: #22dab0 !important;
+}
+
+.pk-price,
+.card-price-text,
+.text-daddy-orange,
+.text-primary,
+.pk-head__title,
+a.text-daddy-orange,
+.site-brand-title,
+.font-semibold.text-daddy-orange {
+  color: #62fbe4 !important;
+}
+
+.pp-game-card:hover,
+.pk-item:hover:not(:disabled),
+.premium-card-v2:hover {
+  border-color: #62fbe4 !important;
+}
+
+.customer-login-action {
+  border-color: #22dab0 !important;
+}
+
+/* Borders that were gold */
+.border-daddy-light-purple\/20,
+.border-daddy-light-purple\/30,
+[class*="border-daddy-light"] {
+  border-color: rgba(34,218,176, 0.35) !important;
+}
+
+/* Floating support accents */
+.floating-support-widget__contact:hover,
+.floating-support-widget__contact:focus-visible {
+  border-color: rgba(98,251,228, 0.75) !important;
+}
+.floating-support-widget__contact-go {
+  color: #62fbe4 !important;
+  background: rgba(34,218,176, 0.15) !important;
+}
+
+/* Login telegram btn stays TG blue — ok */
+/* Header logo title */
+.site-header-brand .site-brand-title,
+header .text-daddy-orange {
+  color: #62fbe4 !important;
+}

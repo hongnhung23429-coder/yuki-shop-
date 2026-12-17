@@ -1,0 +1,20 @@
+{
+  "name": "YUKI STORE",
+  "short_name": "YUKI",
+  "description": "YUKI STORE — បញ្ចូលហ្គេមនៅកម្ពុជា។ Mobile Legends, Free Fire, PUBG និងហ្គេមផ្សេងទៀត។",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "km",
+  "background_color": "#f3fdfb",
+  "theme_color": "#22dab0",
+  "categories": ["games", "shopping"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

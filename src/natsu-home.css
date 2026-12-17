@@ -1,0 +1,397 @@
+/* =========================================================
+   Exact structure from Natsu source (catalog-categories +
+   featured-card patterns from user-provided HTML/CSS)
+   Colors re-themed to Kira Store red/gold palette.
+   ========================================================= */
+
+:root {
+  --site-color-gradient-start: #e5342a;
+  --site-color-gradient-end: #ff9d3d;
+  --site-color-link: #ff9d3d;
+  --site-color-text-light: #e9fef9;
+  --site-color-text-dark: #b0b0b0;
+  --site-color-primary-dark: #100A08;
+  --site-color-accent: #e5342a;
+  --daddy-purple: #474342;
+  --daddy-dark-purple: #242121;
+  --daddy-orange: #ff9d3d;
+}
+
+.natsu-home {
+  padding-top: 4px;
+}
+
+/* ---------- catalog-categories (copied structure from Natsu) ---------- */
+.catalog-categories {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -4px 0 18px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: nowrap;
+}
+
+.catalog-categories__items {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  padding: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--site-color-accent) transparent;
+}
+
+.catalog-categories__item {
+  --category-accent: var(--site-color-gradient-start, #e5342a);
+  flex: 0 0 auto;
+  width: 56px;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--site-color-text-light, #e0e0e0);
+  text-decoration: none;
+  border: none;
+  background: none;
+  border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+}
+
+.catalog-categories__item[data-catalog-category="giftcard"] {
+  --category-accent: var(--site-color-gradient-end, #ff9d3d);
+}
+
+.catalog-categories__badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--category-accent) 14%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--category-accent) 6%, transparent);
+  transition: border-color 0.18s ease, background 0.18s ease;
+  overflow: hidden;
+}
+
+.catalog-categories__badge img,
+.catalog-categories__badge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.catalog-categories__label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  padding-bottom: 3px;
+  border-bottom: 2px solid transparent;
+}
+
+.catalog-categories__item.active .catalog-categories__badge,
+.catalog-categories__item:hover .catalog-categories__badge {
+  border-color: color-mix(in srgb, var(--category-accent) 55%, transparent);
+  background-color: color-mix(in srgb, var(--category-accent) 9%, transparent);
+}
+
+.catalog-categories__item.active .catalog-categories__label {
+  color: var(--category-accent);
+  border-bottom-color: var(--category-accent);
+}
+
+.catalog-categories__all {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 10px 12px;
+  color: var(--site-color-text-dark, #b0b0b0);
+  font-size: 12px;
+  line-height: 1.4;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: transparent;
+}
+
+.catalog-categories__all:hover {
+  color: var(--site-color-text-light, #e0e0e0);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+@media (max-width: 639px) {
+  .catalog-categories {
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .catalog-categories__items {
+    gap: 12px;
+  }
+  .catalog-categories__item {
+    width: 52px;
+    min-height: 56px;
+  }
+  .catalog-categories__badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+}
+
+/* ---------- Trending heading (from their HTML) ---------- */
+.natsu-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.natsu-trending-title {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  color: var(--site-color-gradient-start) !important;
+  font-size: 0.95rem !important;
+  font-weight: 800 !important;
+  margin: 0;
+}
+
+/* featured-heading__icon-badge — gold circle + star */
+.featured-heading__icon-badge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e5342a, #ff9d3d);
+  color: #100A08;
+  flex-shrink: 0;
+}
+.featured-heading__icon-badge i,
+.featured-heading__icon-badge .fas {
+  font-size: 12px;
+  color: #100A08;
+}
+
+.natsu-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(36, 33, 33, 0.8);
+  border: 1px solid rgba(229, 52, 42, 0.3);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--daddy-orange);
+  flex-shrink: 0;
+}
+.natsu-pill i {
+  color: var(--daddy-orange);
+  font-size: 12px;
+}
+
+.natsu-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.natsu-star {
+  color: #ff9d3d;
+  margin-right: 4px;
+}
+
+/* ---------- Grid (their grid-cols-3 …) ---------- */
+.natsu-home .game-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .natsu-home .game-grid-3 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (min-width: 768px) {
+  .natsu-home .game-grid-3 {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .natsu-home .game-grid-3 {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+/* ---------- featured-card (from their HTML) ---------- */
+.natsu-home .game-card {
+  display: block;
+  background: var(--daddy-dark-purple, #242121) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow 0.2s ease;
+}
+.natsu-home .game-card.card-hover:hover {
+  box-shadow: 0 8px 22px rgba(229, 52, 42, 0.2) !important;
+}
+
+.natsu-home .game-card-visual {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* relative w-full p-3 */
+.natsu-home .game-card-pad {
+  position: relative;
+  width: 100%;
+  padding: 12px 12px 0;
+}
+
+/* featured-card-image square */
+.natsu-home .game-card-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1a1715 !important;
+}
+.natsu-home .game-card-art .game-tile,
+.natsu-home .game-card-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+/* px-3 pb-3 bg-daddy-dark-purple */
+.natsu-home .game-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  background: var(--daddy-dark-purple, #242121);
+  flex: 1;
+}
+
+.natsu-home .game-name {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #fff !important;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2rem;
+  margin: 0;
+}
+.natsu-home .game-from {
+  font-size: 10px !important;
+  color: #a89f94 !important;
+}
+
+/* TOP badge — absolute left-0 top-0, bg-primary, fa-star */
+.natsu-home .game-badge.hot {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  z-index: 20;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px;
+  background: linear-gradient(90deg, #e5342a, #ff9d3d) !important;
+  color: #100A08 !important;
+  font-size: 9px !important;
+  font-weight: 900 !important;
+  font-style: italic;
+  padding: 3px 8px 3px 6px !important;
+  border-radius: 0 0 10px 0 !important;
+  border: none !important;
+  letter-spacing: 0.06em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.natsu-home .game-badge.hot i {
+  font-size: 10px;
+  color: #100A08;
+}
+.natsu-home .game-badge.hot .badge-top-text {
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.natsu-home .game-badge.off {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  z-index: 20;
+  background: #444 !important;
+  color: #ccc !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  padding: 3px 8px !important;
+  border-radius: 0 0 10px 0 !important;
+}
+
+/* TOP UP — block w-full, bg-primary, fa-bolt */
+.natsu-home .game-cta.on {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  padding: 8px 6px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(90deg, #e5342a, #ff9d3d) !important;
+  color: #100A08 !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  border: none !important;
+  box-shadow: 0 3px 10px rgba(229, 52, 42, 0.35) !important;
+  letter-spacing: 0.03em;
+}
+.natsu-home .game-cta.on::before {
+  content: none !important;
+}
+.natsu-home .game-cta.on i {
+  font-size: 10px;
+  color: #100A08;
+}
+.natsu-home .game-cta.off {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  padding: 8px 6px !important;
+  border-radius: 10px !important;
+  background: #2e2a28 !important;
+  color: #8a847c !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+.natsu-home .game-cta.off::before {
+  content: none !important;
+}

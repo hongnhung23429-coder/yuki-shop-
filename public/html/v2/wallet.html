@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallet · YUKI STORE</title>
+<link rel="icon" href="/html/img/yuki-logo.png?v=3" type="image/png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#19523f">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Kdam+Thmor+Pro&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2-assets/v2.css?v=20261216p">
+<link rel="stylesheet" href="/v2-assets/wallet.css?v=20261216p">
+</head>
+<body data-page="wallet">
+<div id="v2-header"></div>
+<main>
+<section class="wrap wl">
+  <div id="wl-login" class="wl-card wl-center" hidden>
+    <div class="wl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h12a2 2 0 012 2v2"/><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-3"/><path d="M21 9h-5a2 2 0 000 4h5z"/></svg></div>
+    <h1>Yuki Wallet</h1>
+    <p>ចូលតាម Telegram ដើម្បីមើលសមតុល្យ បញ្ចូលលុយ និងបង់ប្រាក់ក្នុងមួយប៉ះ។</p>
+    <p class="wl-en">Login with Telegram to view your balance, top up and pay in one tap.</p>
+    <button class="wl-btn" id="wl-go" type="button">ចូលតាម Telegram</button>
+  </div>
+
+  <div id="wl-app" hidden>
+    <div class="wl-hero">
+      <div class="wl-top">
+        <div class="wl-user"><span class="wl-av" id="wl-av">U</span><div><b id="wl-name">User</b><small id="wl-id"></small></div></div>
+        <button class="wl-out" id="wl-out" type="button">Logout</button>
+      </div>
+      <div class="wl-lbl">Wallet balance</div>
+      <div class="wl-bal" id="wl-bal">$0.00</div>
+      <div class="wl-hint">ប្រើសមតុល្យនេះទិញ game ភ្លាមៗ ដោយមិនចាំបាច់ស្កេន QR ម្តងទៀត</div>
+    </div>
+
+    <div class="wl-card">
+      <h2>បញ្ចូលលុយ · Top up</h2>
+      <div class="wl-chips" id="wl-chips">
+        <button type="button" data-a="1">$1</button><button type="button" data-a="5" class="on">$5</button><button type="button" data-a="10">$10</button>
+        <button type="button" data-a="20">$20</button><button type="button" data-a="50">$50</button><button type="button" data-a="100">$100</button>
+      </div>
+      <label class="wl-field"><span>ចំនួនផ្សេង (Custom, $1 – $500)</span><input id="wl-amt" type="number" inputmode="decimal" min="1" max="500" step="0.01" value="5"></label>
+      <button class="wl-btn" id="wl-top" type="button">បង់តាម ABA KHQR</button>
+      <p class="wl-msg" id="wl-msg" role="status"></p>
+    </div>
+
+    <div class="wl-card">
+      <h2>ប្រវត្តិ · History</h2>
+      <ul class="wl-hist" id="wl-hist"><li class="wl-empty">កំពុងផ្ទុក…</li></ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="wl-modal" hidden>
+  <div class="modal-card wl-q">
+    <button class="m-close" id="wl-x" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h3>ស្កេនដើម្បីបង់</h3>
+    <div class="wl-qamt" id="wl-qamt"></div>
+    <img class="qr-img" id="wl-qr" alt="KHQR" hidden>
+    <div class="wl-qst" id="wl-qst">រង់ចាំការបង់…</div>
+    <button class="wl-btn" id="wl-done" type="button">បិទ · Close</button>
+    <p class="wl-en">ស្កេនជាមួយ ABA Mobile ឬកម្មវិធីធនាគារ។ សមតុល្យនឹងកែដោយស្វ័យប្រវត្តិ។</p>
+  </div>
+</div>
+
+<div id="v2-footer"></div>
+<script src="/v2-assets/v2.js?v=20261216p"></script>
+<script src="/v2-assets/wallet.js?v=20261216p"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+/* Official payment brand assets used by Yuki Store.
+   Keep the actual generated KHQR payment image from the payment API separate. */
+.pp-payment-choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 82px;
+  padding: 14px 16px;
+  border: 1.5px solid rgba(42,230,176, .22);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff 0%, #f5fffd 100%);
+  box-shadow: 0 6px 20px rgba(17,93,74, .06);
+}
+.pp-payment-logos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-width: 142px;
+  min-height: 46px;
+  padding: 7px 10px;
+  border: 1px solid #e5f7f3;
+  border-radius: 13px;
+  background: #fff;
+}
+.pp-payment-aba {
+  display: block;
+  width: 76px;
+  height: 28px;
+  object-fit: contain;
+}
+.pp-payment-khqr {
+  display: block;
+  width: 44px;
+  height: 30px;
+  object-fit: contain;
+}
+.pp-payment-divider {
+  width: 1px;
+  height: 25px;
+  background: #e2f0ed;
+}
+.pp-payment-choice .pay-choice-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.pp-payment-choice .pay-choice-meta strong {
+  display: block;
+  color: #125444;
+  font-size: 15px;
+  font-weight: 800;
+}
+.pp-payment-choice .pay-choice-meta span {
+  display: block;
+  margin-top: 4px;
+  color: #658a82;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.pp-pay-sheet-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pp-payment-logos-sheet {
+  min-width: 150px;
+}
+.pp-success-payment-logos {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pp-success-payment-logos img {
+  display: block;
+  width: auto;
+  max-width: 76px;
+  height: 24px;
+  object-fit: contain;
+}
+.pp-success-payment-logos img:last-of-type {
+  max-width: 48px;
+}
+.pp-success-payment-logos span {
+  color: #196e5b;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .pp-payment-choice {
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px;
+  }
+  .pp-payment-logos {
+    min-width: 112px;
+    min-height: 42px;
+    gap: 6px;
+    padding: 6px;
+  }
+  .pp-payment-aba { width: 58px; height: 24px; }
+  .pp-payment-khqr { width: 36px; height: 25px; }
+  .pp-payment-choice .pay-choice-meta strong { font-size: 13px; }
+  .pp-payment-choice .pay-choice-meta span { font-size: 11px; }
+}

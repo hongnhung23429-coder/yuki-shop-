@@ -1,0 +1,228 @@
+/* ============================================================
+   Yuki Admin — Electric Blue theme (clean)
+   Loaded after Admin.css
+   ============================================================ */
+
+.ad,
+.ad-login {
+  --ad-paper: #f0faf8;
+  --ad-card: #ffffff;
+  --ad-ink: #0c3229;
+  --ad-ink-2: #456c63;
+  --ad-ink-3: #84a9a0;
+  --ad-line: #ddf1ed;
+  --ad-rail: #094235;
+  --ad-rail-2: #0e5a49;
+  --ad-rail-ink: #baf3e9;
+  --ad-blue: #22dab0;
+  --ad-blue-2: #62fbe4;
+  --ad-blue-soft: #e9fef9;
+  --ad-gold: #62fbe4;
+  --ad-gold-2: #81fceb;
+  --ad-gold-soft: #e9fef9;
+  --ad-gold-ink: #0e5a49;
+  --ad-amber: #22dab0;
+  --ad-amber-soft: #e9fef9;
+  --ad-jade: #0fa77b;
+  --ad-jade-soft: #dcf5ec;
+  --ad-rose: #e5484d;
+  --ad-rose-soft: #fde6e7;
+  --ad-violet: #53e9b9;
+  --ad-violet-soft: #e9fef7;
+  --ad-shadow: 0 1px 2px rgba(9,66,53, 0.04), 0 12px 28px -14px rgba(34,218,176, 0.18);
+  --ad-shadow-lg: 0 24px 50px -20px rgba(9,66,53, 0.28);
+  --ad-fn: "Sora", "Kantumruy Pro", system-ui, sans-serif;
+  --ad-fk: "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif;
+  --ad-warn: #109a7d;
+  --ad-warn-bg: #e9fef9;
+}
+
+html.dark .ad,
+html.dark .ad-login {
+  --ad-paper: #081b17;
+  --ad-card: #102b25;
+  --ad-ink: #e8fcf6;
+  --ad-ink-2: #9bc7bf;
+  --ad-ink-3: #6c988f;
+  --ad-line: #1b4f43;
+  --ad-rail: #051612;
+  --ad-rail-2: #0b2721;
+  --ad-blue-soft: #145a4b;
+  --ad-gold-soft: #145a4b;
+  --ad-gold-ink: #81fceb;
+  --ad-amber-soft: #145a4b;
+  --ad-jade-soft: #0f3a2e;
+  --ad-rose-soft: #16373c;
+  --ad-violet-soft: #1b4f3e;
+  --ad-warn: #81fceb;
+  --ad-warn-bg: #145a4b;
+  --ad-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 12px 28px -12px rgba(0,0,0,.55);
+}
+
+.ad {
+  background:
+    radial-gradient(900px 400px at 100% -100px, rgba(34,218,176, 0.14), transparent 70%),
+    radial-gradient(600px 300px at 0% 100%, rgba(98,251,228, 0.08), transparent 60%),
+    var(--ad-paper);
+  font-family: var(--ad-fk);
+  color: var(--ad-ink);
+}
+
+/* Sidebar */
+.ad-side {
+  background: linear-gradient(180deg, var(--ad-rail) 0%, var(--ad-rail-2) 100%) !important;
+}
+.ad-side .ad-link.active {
+  background: rgba(34,218,176, 0.28) !important;
+  color: #fff !important;
+  box-shadow: inset 3px 0 0 #62fbe4;
+}
+.ad-side .ad-link:hover {
+  background: rgba(98,251,228, 0.12) !important;
+  color: #fff !important;
+}
+.ad-logo {
+  background: linear-gradient(145deg, #22dab0, #62fbe4) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(34,218,176, 0.4);
+}
+.ad-brand b { color: #62fbe4 !important; }
+
+/* Mobile top bar */
+.ad-mbar {
+  background: linear-gradient(90deg, #094235, #0e5a49) !important;
+  border-bottom: 1px solid rgba(98,251,228, 0.15);
+}
+
+/* Bottom tabs */
+.ad-tabs {
+  background: var(--ad-card) !important;
+  border-top: 1px solid var(--ad-line) !important;
+  box-shadow: 0 -8px 24px rgba(9,66,53, 0.08);
+}
+.ad-tabs a.active,
+.ad-tabs-more-btn.active {
+  color: var(--ad-blue) !important;
+  background: var(--ad-blue-soft) !important;
+}
+
+/* Primary buttons */
+.ad-btn.primary,
+.ad button.ad-btn.primary,
+.ad-login-box button[type="submit"] {
+  background: linear-gradient(90deg, #22dab0, #41ebc8) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(34,218,176, 0.55);
+}
+.ad-btn.primary:hover {
+  filter: brightness(1.05);
+}
+.ad-btn.soft {
+  background: var(--ad-blue-soft) !important;
+  color: var(--ad-blue) !important;
+  border: 1px solid rgba(34,218,176, 0.2) !important;
+}
+
+/* Chips / switches */
+.ad-chip.active,
+.ad-chip.small.active {
+  background: var(--ad-blue) !important;
+  color: #fff !important;
+  border-color: var(--ad-blue) !important;
+}
+.ad-switch.on {
+  background: var(--ad-blue) !important;
+}
+.ad-switch.on span {
+  background: #fff !important;
+}
+
+/* Cards */
+.ad-card {
+  border: 1px solid var(--ad-line) !important;
+  box-shadow: var(--ad-shadow) !important;
+  border-radius: 16px !important;
+}
+
+/* Status badges — blue warn instead of gold */
+.ad-badge.warn,
+.ad-status.wait {
+  background: var(--ad-warn-bg) !important;
+  color: var(--ad-warn) !important;
+}
+
+/* Login */
+.ad-login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(700px 360px at 50% -20%, rgba(34,218,176, 0.2), transparent 65%),
+    var(--ad-paper);
+}
+.ad-login-box {
+  width: min(400px, 100%);
+  background: var(--ad-card);
+  border: 1px solid var(--ad-line);
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: var(--ad-shadow-lg);
+}
+.ad-login-box h1 span {
+  color: var(--ad-blue);
+}
+.ad-login-box input {
+  border: 1px solid var(--ad-line);
+  border-radius: 12px;
+  min-height: 48px;
+  font-size: 16px;
+}
+.ad-login-box input:focus {
+  outline: 2px solid var(--ad-blue);
+  border-color: transparent;
+}
+
+/* Services tabs */
+.ad-svc-tabs button.on {
+  background: var(--ad-blue-soft) !important;
+  color: var(--ad-blue) !important;
+}
+
+/* Content spacing clean */
+.ad-content {
+  padding: 16px 14px 88px;
+}
+@media (min-width: 960px) {
+  .ad-content {
+    padding: 24px 28px 40px;
+  }
+}
+
+/* More sheet */
+.ad-more-panel {
+  border-top: 3px solid var(--ad-blue);
+}
+.ad-more-link.active {
+  background: var(--ad-blue-soft) !important;
+  color: var(--ad-blue) !important;
+}
+
+/* Tables / lists */
+.ad-table th {
+  color: var(--ad-ink-2);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Focus rings */
+.ad button:focus-visible,
+.ad a:focus-visible,
+.ad input:focus-visible,
+.ad select:focus-visible {
+  outline: 2px solid var(--ad-blue);
+  outline-offset: 2px;
+}

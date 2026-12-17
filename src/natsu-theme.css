@@ -1,0 +1,375 @@
+/* =========================================================
+   Yuki storefront — Kira-inspired red/gold theme
+   ========================================================= */
+
+:root,
+html.dark,
+html:not(.dark) {
+  --bg: #0e0c0b;
+  --surface: #1c1917;
+  --ink: #e9fef9;
+  --muted: #c4b8a8;
+  --line: rgba(229, 52, 42, 0.18);
+  --primary: #e5342a;
+  --primary-2: #ff9d3d;
+  --navy: #0e0c0b;
+  --ice: #2a2624;
+  --on-primary: #100a08;
+  --on-navy: #e9fef9;
+  --danger: #f87171;
+  --ok: #34d399;
+  --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  --radius: 1rem;
+  --gold: #ff9d3d;
+  --gold-2: #e5342a;
+  --card: #1c1917;
+  --purple: #474342;
+}
+
+html,
+body {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  color-scheme: dark;
+  font-family: "Space Grotesk", "Sora", "Inter", "Kantumruy Pro", system-ui, sans-serif;
+}
+
+/* Header — dark bar like Kira */
+.header,
+.site-header {
+  background: rgba(20, 18, 16, 0.98) !important;
+  border-bottom: 1px solid rgba(229, 52, 42, 0.15) !important;
+  backdrop-filter: blur(12px);
+}
+.logo-mark {
+  background: linear-gradient(135deg, #e5342a, #ff9d3d) !important;
+  color: #100a08 !important;
+  box-shadow: 0 4px 14px rgba(229, 52, 42, 0.4) !important;
+  border: 1px solid rgba(255, 157, 61, 0.5) !important;
+}
+.logo-name {
+  color: #e9fef9 !important;
+  font-weight: 800 !important;
+}
+.logo-tag {
+  color: #ff9d3d !important;
+}
+
+.icon-btn,
+.icon-btn.ghost {
+  background: transparent !important;
+  border: none !important;
+  color: #e9fef9 !important;
+  border-radius: 999px !important;
+}
+.icon-btn:hover {
+  color: #ff9d3d !important;
+  background: rgba(229, 52, 42, 0.1) !important;
+}
+
+.lang-btn,
+.header-lang {
+  border: 1.5px solid rgba(229, 52, 42, 0.5) !important;
+  color: #ff9d3d !important;
+  background: transparent !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+}
+
+/* Login pill — dark fill + red/gold ring (Kira style) */
+.header-user-btn,
+.natsu-login-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 38px !important;
+  padding: 0 14px 0 10px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: #1a1614 !important;
+  color: #e9fef9 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  box-shadow:
+    0 0 0 2px #e5342a,
+    0 0 16px rgba(255, 157, 61, 0.35) !important;
+}
+.header-user-btn > span,
+.natsu-login-btn > span,
+.header-user-btn svg,
+.natsu-login-btn svg {
+  position: relative;
+  z-index: 1;
+}
+.header-user-btn.is-on {
+  box-shadow: 0 0 0 2px #ff9d3d, 0 0 12px rgba(255, 157, 61, 0.3) !important;
+}
+.header-user-photo {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 999px !important;
+  border: 2px solid #ff9d3d !important;
+}
+.header-user-initial {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e5342a, #ff9d3d);
+  color: #100a08;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+}
+
+/* Primary buttons */
+.btn.bg-brand,
+.bg-brand,
+button.bg-brand,
+a.bg-brand,
+.pay-btn,
+.order-btn {
+  background: linear-gradient(90deg, #e5342a, #ff9d3d) !important;
+  color: #100a08 !important;
+  border: none !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 16px rgba(229, 52, 42, 0.35) !important;
+}
+.btn-ghost {
+  background: rgba(255, 247, 229, 0.06) !important;
+  border: 1px solid rgba(255, 247, 229, 0.12) !important;
+  color: #e9fef9 !important;
+}
+
+.section-head h2,
+.sec-title {
+  color: #e9fef9 !important;
+}
+.star,
+.sec-title svg,
+.natsu-star {
+  color: #ff9d3d !important;
+  fill: #ff9d3d !important;
+}
+.section-sub,
+.count {
+  color: #a89f94 !important;
+}
+
+.drawer-link svg,
+.footer-links-col a svg,
+.section-more svg {
+  color: #ff9d3d !important;
+}
+
+/* Default cards (non-home pages) */
+.game-card,
+.sf-card {
+  background: #1c1917 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+}
+.game-card:hover,
+.sf-card:hover {
+  border-color: rgba(255, 157, 61, 0.45) !important;
+  box-shadow: 0 12px 28px rgba(229, 52, 42, 0.18) !important;
+}
+.game-card-art,
+.game-tile {
+  background: #141210 !important;
+}
+.game-name {
+  color: #e9fef9 !important;
+  font-weight: 700 !important;
+}
+.game-from {
+  color: #a89f94 !important;
+  font-size: 11px !important;
+}
+
+.game-badge.hot,
+.hot-badge,
+.game-badge {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 2;
+  background: linear-gradient(90deg, #e5342a, #ff9d3d) !important;
+  color: #100a08 !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  padding: 4px 10px 4px 8px !important;
+  border-radius: 0 0 10px 0 !important;
+  border: none !important;
+}
+.game-badge.off {
+  background: #444 !important;
+  color: #ccc !important;
+}
+
+.game-cta.on,
+.game-cta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: 100% !important;
+  margin-top: 8px !important;
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(90deg, #e5342a, #ff9d3d) !important;
+  color: #100a08 !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(229, 52, 42, 0.3) !important;
+}
+.game-cta.on::before {
+  content: none !important;
+}
+.game-cta.off {
+  background: #2e2a28 !important;
+  color: #8a847c !important;
+  box-shadow: none !important;
+}
+.game-cta.off::before {
+  content: none !important;
+}
+
+.hot-price {
+  color: #ff9d3d !important;
+  font-weight: 800 !important;
+}
+
+/* Search */
+.search-modal {
+  background: rgba(14, 12, 11, 0.88) !important;
+}
+.search-panel {
+  background: #1c1917 !important;
+  border: 1px solid rgba(229, 52, 42, 0.25) !important;
+}
+.search-input,
+.search-bar input {
+  background: #1c1917 !important;
+  border: 1px solid rgba(229, 52, 42, 0.2) !important;
+  color: #e9fef9 !important;
+}
+.search-input:focus {
+  border-color: #ff9d3d !important;
+  box-shadow: 0 0 0 3px rgba(255, 157, 61, 0.2) !important;
+}
+
+/* Drawer */
+.drawer {
+  background: #141210 !important;
+  border-left: 1px solid rgba(229, 52, 42, 0.2) !important;
+  color: #e9fef9 !important;
+}
+.drawer-link:hover {
+  background: rgba(229, 52, 42, 0.12) !important;
+  color: #ff9d3d !important;
+}
+.drawer-section {
+  color: #ff9d3d !important;
+  font-weight: 800 !important;
+}
+.drawer-login-btn {
+  background: linear-gradient(90deg, #e5342a, #ff9d3d) !important;
+  color: #100a08 !important;
+  border: none !important;
+  font-weight: 800 !important;
+  border-radius: 12px !important;
+  width: 100%;
+  padding: 12px !important;
+}
+
+/* Footer */
+.footer {
+  background: rgba(20, 18, 16, 0.98) !important;
+  border-top: 1px solid rgba(229, 52, 42, 0.12) !important;
+  color: #a89f94 !important;
+}
+.footer-name {
+  color: #e9fef9 !important;
+}
+.footer-label {
+  color: #ff9d3d !important;
+  font-weight: 800 !important;
+}
+.footer-links-col a {
+  color: #a89f94 !important;
+}
+.footer-links-col a:hover {
+  color: #ff9d3d !important;
+}
+.pay-pill {
+  background: rgba(71, 67, 66, 0.5) !important;
+  border: 1px solid rgba(229, 52, 42, 0.2) !important;
+}
+
+/* Game packs */
+.pack,
+.pack-item,
+.pkg-card {
+  background: #1c1917 !important;
+  border: 1.5px solid rgba(229, 52, 42, 0.15) !important;
+  border-radius: 14px !important;
+  color: #e9fef9 !important;
+}
+.pack.selected,
+.pack.active,
+.pkg-card.active {
+  border-color: #ff9d3d !important;
+  background: rgba(229, 52, 42, 0.12) !important;
+}
+.pack-price,
+.price {
+  color: #ff9d3d !important;
+  font-weight: 800 !important;
+}
+
+input,
+select,
+textarea {
+  background: #1c1917 !important;
+  color: #e9fef9 !important;
+  border-color: rgba(229, 52, 42, 0.2) !important;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #ff9d3d !important;
+  box-shadow: 0 0 0 3px rgba(255, 157, 61, 0.2) !important;
+}
+
+.live-chat-fab,
+.lc-fab,
+[class*="chat-fab"] {
+  background: linear-gradient(145deg, #e5342a, #ff9d3d) !important;
+  color: #100a08 !important;
+  box-shadow: 0 8px 24px rgba(229, 52, 42, 0.45) !important;
+}
+
+.tg-login-modal {
+  background: #1c1917 !important;
+  border: 1px solid rgba(229, 52, 42, 0.3) !important;
+  color: #e9fef9 !important;
+  border-radius: 1.25rem !important;
+}
+
+.text-brand {
+  background: linear-gradient(90deg, #e5342a, #ff9d3d) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+.skeleton,
+.sk-tile,
+.sk-line {
+  background: #2a2624 !important;
+}

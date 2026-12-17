@@ -1,0 +1,87 @@
+/* ============================================================
+   Yuki Admin — design refresh (loaded last, overrides only)
+   Navy rail · soft cards · gradient hero stat · pill statuses
+   ============================================================ */
+.ad {
+  --ad-radius: 18px;
+  --ad-ease: cubic-bezier(.2, .8, .2, 1);
+}
+.ad-side {
+  background: linear-gradient(180deg, #08392d 0%, #0d5947 100%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ad-logo {
+  background: linear-gradient(135deg, #2ae6b0, #4fface) !important;
+  box-shadow: 0 10px 22px -8px rgba(74,225,183, 0.7);
+}
+.ad-link { border-radius: 12px; transition: background .18s var(--ad-ease), transform .18s var(--ad-ease); }
+.ad-side .ad-link:hover { transform: translateX(2px); }
+.ad-side .ad-link.active {
+  background: linear-gradient(90deg, rgba(42,230,176, 0.45), rgba(79,250,206, 0.18)) !important;
+  box-shadow: inset 3px 0 0 #81fceb !important;
+}
+
+.ad-topbar { backdrop-filter: blur(8px); }
+.ad-live { font-weight: 700; }
+.ad-live i { animation: adPulse 1.8s infinite; }
+@keyframes adPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(15,167,123,.5) } 50% { box-shadow: 0 0 0 6px rgba(15,167,123,0) } }
+
+.ad-card {
+  border-radius: var(--ad-radius) !important;
+  border: 1px solid var(--ad-line);
+  box-shadow: var(--ad-shadow);
+  transition: transform .25s var(--ad-ease), box-shadow .25s var(--ad-ease);
+}
+.ad-card:hover { transform: translateY(-2px); box-shadow: var(--ad-shadow-lg); }
+
+.ad-stat {
+  border-radius: var(--ad-radius) !important;
+  transition: transform .25s var(--ad-ease), box-shadow .25s var(--ad-ease);
+}
+.ad-stat:hover { transform: translateY(-3px); }
+.ad-stat:first-child {
+  background: linear-gradient(135deg, #2ae6b0, #4fface) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 22px 40px -16px rgba(74,225,183, 0.65);
+}
+.ad-stat:first-child * { color: inherit; }
+
+.ad-table th { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.ad-table tbody tr { transition: background .15s; }
+.ad-table tr:hover td { background: var(--ad-blue-soft); }
+
+.ad-badge, .ad-pill, .ad-status {
+  border-radius: 999px;
+  font-weight: 700;
+}
+.ad-badge::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: middle; }
+
+.ad-btn { border-radius: 12px; transition: transform .15s var(--ad-ease), box-shadow .15s; }
+.ad-btn:active { transform: scale(.97); }
+.ad-btn.primary, .ad-btn.p {
+  background: linear-gradient(180deg, #34ebb7, #22cc97) !important;
+  box-shadow: 0 8px 18px -8px rgba(34,204,151, .7);
+}
+.ad-btn.primary:hover, .ad-btn.p:hover { transform: translateY(-1px); }
+
+.ad-content > * { animation: adIn .35s var(--ad-ease) both; }
+@keyframes adIn { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+
+.ad input:focus, .ad select:focus, .ad textarea:focus {
+  outline: 0;
+  border-color: #2ae6b0;
+  box-shadow: 0 0 0 4px rgba(42,230,176, .15);
+}
+
+@media (max-width: 760px) {
+  .ad-tabs {
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -10px 30px -12px rgba(9,66,53, .25);
+  }
+  .ad-tabs a.active { color: #2ae6b0; }
+  .ad-card { border-radius: 16px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad *, .ad-content > * { animation: none !important; transition: none !important; }
+}
