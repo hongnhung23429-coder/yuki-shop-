@@ -26,3 +26,9 @@ Banners live in Admin → Settings/Services (original porpor banner manager).
 - Telegram bot username defaults to `YukiStoreBot` and the reseller contact to `@smos_sne1` — change them in Admin → Settings.
 - Replace `YOUR-DOMAIN` placeholders when you have a domain.
 - The original author's branding (logo/banner) was replaced; `public/images/yuki-logo.png` is the new mark.
+
+## Storefront allow-list (TikTok Khmer only)
+
+By default only the `tiktok-khmer` service is sold. All other local services (Roblox) and every supplier game
+(Kairozen, Khmer, Fox, Bay2Game, Anajak) are hidden from Home, the admin lists and checkout, and suppliers are not queried.
+Set the ENV `STOREFRONT_ONLY` to change this: `tiktok-khmer,robux-send` (several ids) or `*` (show everything).

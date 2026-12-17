@@ -8,7 +8,7 @@ import * as khmerTopup from "./khmerTopup.js";
 import * as foxTopup from "./foxTopup.js";
 import * as bay2game from "./bay2game.js";
 import * as anajakTopup from "./anajakTopup.js";
-import { localCatalog, findLocalPack, cleanBanners, DEFAULT_LOCAL_PRODUCTS } from "./localProducts.js";
+import { localCatalog, findLocalPack, cleanBanners, DEFAULT_LOCAL_PRODUCTS, isAllowedGameId, allowedGameIds } from "./localProducts.js";
 
 const TTL = 60_000;
 let cache = { at: 0, games: null, raw: null };
@@ -271,12 +271,16 @@ export async function publicCatalog() {
 }
 
 async function buildPublicCatalog() {
-  const [khmerGames, foxGames, b2gGames, anajakGames] = await Promise.all([
-    withDeadline("khmer", storefront),
-    withDeadline("fox", foxStorefront),
-    withDeadline("b2g", b2gStorefront),
-    withDeadline("anajak", anajakStorefront),
-  ]);
+  // Allow-list active (default: TikTok Khmer only) -> do not even query suppliers; only local products are sold.
+  const restricted = allowedGameIds() !== null;
+  const [khmerGames, foxGames, b2gGames, anajakGames] = restricted
+    ? [[], [], [], []]
+    : await Promise.all([
+        withDeadline("khmer", storefront),
+        withDeadline("fox", foxStorefront),
+        withDeadline("b2g", b2gStorefront),
+        withDeadline("anajak", anajakStorefront),
+      ]);
 
   let local = localCatalog()
     .filter((g) => g.open !== false || g.showWhenOff)
@@ -287,7 +291,7 @@ async function buildPublicCatalog() {
     }));
   if (!local.length) {
     local = (DEFAULT_LOCAL_PRODUCTS || [])
-      .filter((g) => g && g.open !== false)
+      .filter((g) => g && g.open !== false && isAllowedGameId(g.id))
       .map((g) => ({
         ...g,
         packs: (Array.isArray(g.packs) ? g.packs : []).map(({ cost, ...p }) => p),
@@ -330,6 +334,7 @@ async function buildPublicCatalog() {
 export async function findPack(gameId, packId) {
   const local = findLocalPack(gameId, packId);
   if (local) return local;
+  if (!isAllowedGameId(gameId)) return null; // blocked by storefront allow-list
   // Prefer full public catalog
   const all = await publicCatalog();
   const game = all.find((g) => String(g.id) === String(gameId));
@@ -346,6 +351,7 @@ export async function findPack(gameId, packId) {
 
 export async function findGame(gameId) {
   const id = String(gameId);
+  if (!isAllowedGameId(id)) return null; // blocked by storefront allow-list
   const local = localCatalog().find((g) => g.id === id);
   // Prefer open source
   if (local && local.open !== false) return local;
