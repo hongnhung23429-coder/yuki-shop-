@@ -51,6 +51,7 @@ import * as robloxLookup from "./robloxLookup.js";
 import * as robloxPayout from "./robloxPayout.js";
 import * as tiktokLookup from "./tiktokLookup.js";
 import * as catalog from "./catalog.js";
+import { credSource, SUPPLIER_SECRET_FIELDS, SUPPLIER_PLAIN_FIELDS } from "./credentials.js";
 import { isGiftCodeProduct, localCatalog, DEFAULT_LOCAL_PRODUCTS, cleanBanners, isHiddenLocal } from "./localProducts.js";
 import {
   clientIp,
@@ -3103,6 +3104,7 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
     "robuxAutoEnabled", "robuxCookie", "robuxGroupId", "robuxTotpSecret",
     "paymentGateway", "rielpayApiKey", "rielpayWebhookSecret", "anajakApiKey", "anajakApiUrl",
     "specialItems",
+    ...SUPPLIER_SECRET_FIELDS, ...SUPPLIER_PLAIN_FIELDS,
   ];
   const patch = {};
   for (const k of allowed) {
@@ -3174,6 +3176,25 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
   if (patch.rielpayWebhookSecret === "" || patch.rielpayWebhookSecret === "••••••••") {
     delete patch.rielpayWebhookSecret;
   }
+  // Supplier API credentials (Admin -> Settings -> Supplier API). Empty / masked = keep the saved value;
+  // "__CLEAR__" removes it. ENV values on the host always override these at runtime.
+  let supplierChanged = false;
+  for (const k of SUPPLIER_SECRET_FIELDS) {
+    if (!(k in patch)) continue;
+    const raw = String(patch[k] ?? "").trim();
+    if (raw === "" || raw === "••••••••") { delete patch[k]; continue; }
+    patch[k] = raw === "__CLEAR__" ? "" : raw.replace(/[\s\u200b\ufeff]+/g, "").slice(0, 300);
+    supplierChanged = true;
+  }
+  if ("kairozenUid" in patch) {
+    patch.kairozenUid = String(patch.kairozenUid || "").replace(/\D/g, "").slice(0, 20);
+    supplierChanged = true;
+  }
+  if ("kqpRail" in patch) {
+    patch.kqpRail = /^bakong$/i.test(String(patch.kqpRail || "")) ? "bakong" : "aba";
+    supplierChanged = true;
+  }
+  if (supplierChanged) { try { catalog.clearPublicCatalogCache?.(); } catch {} }
   if ("paymentGateway" in patch) delete patch.paymentGateway;
   if (patch.specialItems !== undefined) {
     const list = Array.isArray(patch.specialItems) ? patch.specialItems : [];
@@ -3215,6 +3236,33 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
   const saved = updateSettings(patch);
   try { rielPay.bindSettings(() => getSettings()); } catch (_) {}
   res.json(maskSettings(saved));
+});
+
+/** Which supplier credentials are configured, and where they come from (never returns the values). */
+app.get("/api/admin/suppliers/status", adminAuth, (_req, res) => {
+  const row = (envNames, key) => { const source = credSource(envNames, key); return { configured: source !== "none", source }; };
+  res.json({
+    kqp: { ...row(["KQP_API_KEY"], "kqpApiKey"), webhookSecret: row(["KQP_WEBHOOK_SECRET"], "kqpWebhookSecret").configured },
+    kairozen: { configured: foxTopup.isFoxReady(), uid: row(["KAIROZEN_UID"], "kairozenUid").source, apiKey: row(["KAIROZEN_API_KEY"], "kairozenApiKey").source },
+    khmer: row(["KHMER_TOPUP_API_KEY"], "khmerTopupApiKey"),
+    bay2game: row(["BAY2GAME_API_KEY"], "bay2gameApiKey"),
+    anajak: row(["ANAJAK_API_KEY", "ANAJAK_KEY"], "anajakApiKey"),
+  });
+});
+
+/** Check a supplier key by reading the account balance (read-only, no order is placed). */
+app.post("/api/admin/suppliers/test", adminAuth, async (req, res) => {
+  const id = String(req.body?.id || "");
+  const fns = { kairozen: () => foxTopup.getBalance(), khmer: () => khmerTopup.getBalance(), bay2game: () => bay2game.getBalance() };
+  if (!fns[id]) return res.status(400).json({ ok: false, error: "unknown supplier" });
+  try {
+    const b = await fns[id]();
+    const bal = b && typeof b === "object" ? (b.balance ?? b.data?.balance ?? null) : b;
+    res.json({ ok: true, balance: bal });
+  } catch (e) {
+    console.warn(`[suppliers] test ${id} failed:`, e?.code || "", String(e?.message || e).slice(0, 160));
+    res.json({ ok: false, error: String(e?.message || "failed").slice(0, 160) });
+  }
 });
 
 app.get("/api/admin/payment-test", adminAuth, async (_req, res) => {

@@ -24,6 +24,25 @@ export default function SettingsAdmin() {
   const [anajakBusy, setAnajakBusy] = useState(false);
   const [anajakInfo, setAnajakInfo] = useState("");
   const [integStatus, setIntegStatus] = useState(null);
+  const [supStatus, setSupStatus] = useState(null);
+  const [supTest, setSupTest] = useState({}); // id -> text
+
+  function loadSupStatus() {
+    api("/api/admin/suppliers/status").then(setSupStatus).catch(() => {});
+  }
+
+  async function testSupplier(id) {
+    setSupTest((t) => ({ ...t, [id]: "…" }));
+    try {
+      const r = await api("/api/admin/suppliers/test", { method: "POST", body: JSON.stringify({ id }) });
+      setSupTest((t) => ({
+        ...t,
+        [id]: r.ok ? `✅ OK${r.balance != null ? ` · សមតុល្យ ${r.balance}` : ""}` : `❌ ${r.error || "មិនដំណើរការ"}`,
+      }));
+    } catch {
+      setSupTest((t) => ({ ...t, [id]: "❌ ហៅមិនបាន" }));
+    }
+  }
 
   async function testPayment() {
     setTesting(true);
@@ -38,6 +57,7 @@ export default function SettingsAdmin() {
   }
 
   useEffect(() => {
+    loadSupStatus();
     fetch("/api/integrations/status", { credentials: "include" })
       .then((r) => r.json())
       .then(setIntegStatus)
@@ -105,6 +125,7 @@ export default function SettingsAdmin() {
         method: "PUT",
         body: JSON.stringify(payload),
       });
+      loadSupStatus();
       setForm({
         ...saved,
         coupons: Array.isArray(saved.coupons) ? saved.coupons : [],
@@ -498,6 +519,93 @@ export default function SettingsAdmin() {
       </section>
 
       
+      <section className="ad-card" id="set-suppliers">
+        <h2>Supplier API — ដាក់ Key នៅទីនេះ</h2>
+        <p className="ad-hint">
+          ដាក់ API key របស់ supplier រួចចុច <b>រក្សាទុកការកំណត់</b>។ ទុកទទេ = រក្សា key ចាស់។
+          ប្រសិនបើមាន key នៅ <b>Environment</b> របស់ host (ENV) វាមានអាទិភាពជាង Admin។
+          កុំផ្ញើ key ក្នុង chat ហើយ key មិនត្រូវបានបង្ហាញត្រឡប់មកវិញទេ។
+        </p>
+        {[
+          {
+            id: "kqp",
+            title: "khqrpay.site (ទទួលប្រាក់ KHQR)",
+            fields: [
+              { key: "kqpApiKey", label: "KQP API Key", secret: true, ph: "kqp_..." },
+              { key: "kqpWebhookSecret", label: "Webhook Secret (ជម្រើស)", secret: true, ph: "" },
+            ],
+            rail: true,
+          },
+          {
+            id: "kairozen",
+            title: "Kairozen Store (kairozenstore.site)",
+            fields: [
+              { key: "kairozenUid", label: "UID (លេខ)", secret: false, ph: "12345" },
+              { key: "kairozenApiKey", label: "API Key", secret: true, ph: "" },
+            ],
+            testable: true,
+          },
+          {
+            id: "khmer",
+            title: "Khmer TopUp",
+            fields: [{ key: "khmerTopupApiKey", label: "API Key", secret: true, ph: "" }],
+            testable: true,
+          },
+          {
+            id: "bay2game",
+            title: "Bay2Game",
+            fields: [{ key: "bay2gameApiKey", label: "API Key", secret: true, ph: "" }],
+            testable: true,
+          },
+        ].map((sup) => {
+          const st = supStatus?.[sup.id];
+          const badge = !st
+            ? ""
+            : st.configured
+              ? (st.source === "env" || st.apiKey === "env" ? "✅ ដាក់រួច (ENV)" : "✅ ដាក់រួច (Admin)")
+              : "⚠️ មិនទាន់ដាក់";
+          return (
+            <div key={sup.id} style={{ borderTop: "1px solid rgba(128,128,128,.25)", paddingTop: 12, marginTop: 12 }}>
+              <p className="ad-provider-title">
+                {sup.title} {badge ? <small>· {badge}</small> : null}
+              </p>
+              <div className="ad-grid-2">
+                {sup.fields.map((f) => (
+                  <Field key={f.key} label={f.label}>
+                    <input
+                      type={f.secret ? "password" : "text"}
+                      value={f.secret ? (form[f.key] === "••••••••" ? "" : (form[f.key] || "")) : (form[f.key] || "")}
+                      onChange={(e) => set(f.key, e.target.value)}
+                      placeholder={f.secret && form[f.key] ? "••••••••" : f.ph}
+                      autoComplete={f.secret ? "new-password" : "off"}
+                    />
+                  </Field>
+                ))}
+                {sup.rail ? (
+                  <Field label="ប្រភេទ QR">
+                    <select value={form.kqpRail || "aba"} onChange={(e) => set("kqpRail", e.target.value)}>
+                      <option value="aba">ABA</option>
+                      <option value="bakong">Bakong</option>
+                    </select>
+                  </Field>
+                ) : null}
+              </div>
+              {sup.testable ? (
+                <>
+                  <button type="button" className="ad-btn ghost" onClick={() => testSupplier(sup.id)}>
+                    Test key (មើលសមតុល្យ)
+                  </button>
+                  {supTest[sup.id] ? <p className="ad-muted" style={{ marginTop: 6 }}>{supTest[sup.id]}</p> : null}
+                </>
+              ) : null}
+            </div>
+          );
+        })}
+        <p className="ad-muted" style={{ marginTop: 12 }}>
+          Test ត្រូវ <b>Save</b> ជាមុន។ ការ Test អានតែសមតុល្យ មិនបញ្ជាទិញទេ។ Anajak ដាក់នៅផ្នែក Anajak ខាងក្រោម។
+        </p>
+      </section>
+
       <section className="ad-card" id="set-robux">
         <h2>Robux Send Auto (Group Payout)</h2>
         <p className="ad-hint">

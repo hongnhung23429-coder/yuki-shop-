@@ -9,10 +9,11 @@
  * GET /create_order?api_key&product_code&game_user_id&game_zone_id&reference
  *                                                     → { status:"SUCCESS", reference, amount, balance_after, ... }
  */
+import { cred } from "./credentials.js";
 const BASE = (process.env.BAY2GAME_URL || "https://api.bay2game.xyz/api").replace(/\/+$/, "");
 
 function key() {
-  return (process.env.BAY2GAME_API_KEY || "").trim();
+  return cred(["BAY2GAME_API_KEY"], "bay2gameApiKey");
 }
 
 export function isBay2GameReady() {

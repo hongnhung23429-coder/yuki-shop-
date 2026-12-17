@@ -132,6 +132,7 @@ export const SECRET_SETTING_KEYS = [
   "rielpayApiKey", "rielpayWebhookSecret", "anajakApiKey",
   "kaiAbaKey", "adminPassword", "adminTotpSecret",
   "paywayApiKey", "jlaApiKey", "barayApiKey",
+  "kqpApiKey", "kqpWebhookSecret", "kairozenApiKey", "khmerTopupApiKey", "bay2gameApiKey",
 ];
 
 /** Copy settings with secrets masked for HTTP responses. */
@@ -536,6 +537,7 @@ export function exportFullBackup() {
     "rielpayApiKey", "rielpayWebhookSecret", "anajakApiKey",
     "kaiAbaKey", "adminPassword", "adminTotpSecret",
     "paywayApiKey", "paywayMerchant", "jlaApiKey", "barayApiKey",
+    "kqpApiKey", "kqpWebhookSecret", "kairozenApiKey", "khmerTopupApiKey", "bay2gameApiKey",
   ]);
   function scrub(obj) {
     if (!obj || typeof obj !== "object") return obj;

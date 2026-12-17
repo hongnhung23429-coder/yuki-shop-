@@ -10,10 +10,11 @@
  * Orders carry `reference` = our order id, so retries are idempotent.
  */
 import crypto from "crypto";
+import { cred } from "./credentials.js";
 
 const BASE = (process.env.KAIROZEN_BASE_URL || "https://www.kairozenstore.site").replace(/\/+$/, "") + "/v1";
-const uid = () => String(process.env.KAIROZEN_UID || "").trim();
-const key = () => String(process.env.KAIROZEN_API_KEY || "").trim();
+const uid = () => cred(["KAIROZEN_UID"], "kairozenUid");
+const key = () => cred(["KAIROZEN_API_KEY"], "kairozenApiKey");
 
 export function isFoxReady() {
   return /^\d+$/.test(uid()) && key().length >= 8;

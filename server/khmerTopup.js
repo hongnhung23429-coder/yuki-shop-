@@ -3,10 +3,11 @@
  * Docs: https://khmer-topup.com/api-docs
  * Env: KHMER_TOPUP_API_KEY
  */
+import { cred } from "./credentials.js";
 const BASE = process.env.KHMER_TOPUP_URL || "https://khmer-topup.com/api/v1";
 
 function key() {
-  return (process.env.KHMER_TOPUP_API_KEY || "").trim();
+  return cred(["KHMER_TOPUP_API_KEY"], "khmerTopupApiKey");
 }
 
 export function isTopupReady() {

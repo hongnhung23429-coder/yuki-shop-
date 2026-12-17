@@ -6,17 +6,18 @@
  * ENV: KQP_API_KEY (required), KQP_RAIL=aba|bakong (default aba), KQP_BASE_URL, KQP_WEBHOOK_SECRET (optional)
  */
 import crypto from "crypto";
+import { cred } from "./credentials.js";
 
 const DEFAULT_BASE = "https://khqrpay.site";
 const clean = (v) => String(v || "").replace(/[\s\u200b\ufeff]+/g, "").replace(/^["'`]+|["'`]+$/g, "");
 const baseUrl = () => clean(process.env.KQP_BASE_URL || DEFAULT_BASE).replace(/\/$/, "") || DEFAULT_BASE;
-const rail = () => (/^(bakong|bk|b)$/i.test(clean(process.env.KQP_RAIL || "aba")) ? "bakong" : "aba");
+const rail = () => (/^(bakong|bk|b)$/i.test(cred(["KQP_RAIL"], "kqpRail") || "aba") ? "bakong" : "aba");
 
 export function khrRate() { const r = Number(process.env.KHR_RATE || 4100); return Number.isFinite(r) && r > 1000 ? r : 4100; }
 export function usdToKhr(usd) { return Math.max(100, Math.ceil((Number(usd) * khrRate()) / 100) * 100); }
 export function bindSettings() {}
-export function apiKey() { return clean(process.env.KQP_API_KEY || ""); }
-export function webhookSecret() { return clean(process.env.KQP_WEBHOOK_SECRET || ""); }
+export function apiKey() { return cred(["KQP_API_KEY"], "kqpApiKey"); }
+export function webhookSecret() { return cred(["KQP_WEBHOOK_SECRET"], "kqpWebhookSecret"); }
 export function webhookSecrets() { const e = webhookSecret(); return e ? [e] : []; }
 export function isReady() { return apiKey().length >= 8; }
 

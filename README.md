@@ -32,3 +32,11 @@ Banners live in Admin → Settings/Services (original porpor banner manager).
 By default only the `tiktok-khmer` service is sold. All other local services (Roblox) and every supplier game
 (Kairozen, Khmer, Fox, Bay2Game, Anajak) are hidden from Home, the admin lists and checkout, and suppliers are not queried.
 Set the ENV `STOREFRONT_ONLY` to change this: `tiktok-khmer,robux-send` (several ids) or `*` (show everything).
+
+## Supplier API keys in Admin
+
+Admin -> Settings -> **Supplier API** lets you paste the keys for khqrpay.site, Kairozen Store, Khmer TopUp and Bay2Game
+(Anajak has its own card). Keys are stored server-side only, masked in every API response and removed from backups.
+ENV on the host always takes priority over the Admin value (`KQP_API_KEY`, `KAIROZEN_UID`, `KAIROZEN_API_KEY`,
+`KHMER_TOPUP_API_KEY`, `BAY2GAME_API_KEY`). "Test key" reads the account balance only (no order is placed).
+Note: the data folder (`DATA_DIR`) holds these keys in plain JSON, so keep it on a private persistent disk.
