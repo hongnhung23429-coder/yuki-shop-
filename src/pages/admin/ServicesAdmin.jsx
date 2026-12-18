@@ -1158,9 +1158,10 @@ function FoxPanel({ cfg = FOX_CFG } = {}) {
     try {
       await api(cfg.select, { method: "PUT", body: JSON.stringify(selRef.current) });
       setSavedRev(myRev);
-    } catch {
+    } catch (e) {
       setSaveErr(true);
-      toast("រក្សាទុកមិនបានទេ សូមព្យាយាមម្តងទៀត", "bad");
+      const why = e?.status === 401 ? "session ផុតកំណត់ — ចូល admin ម្តងទៀត" : e?.status === 413 ? "ទិន្នន័យធំពេក (413)" : `${e?.message || "error"}${e?.status ? " (" + e.status + ")" : ""}`;
+      toast("រក្សាទុកមិនបាន: " + why, "bad");
     } finally {
       setSaving(false);
     }

@@ -3595,7 +3595,12 @@ app.put("/api/admin/fox-selection", adminAuth, (req, res) => {
     markupPercent: Number(body.markupPercent) || 0,
     games: body.games && typeof body.games === "object" ? body.games : (cur.foxSelection?.games || {}),
   };
-  updateSettings({ foxSelection });
+  try {
+    updateSettings({ foxSelection });
+  } catch (e) {
+    console.error("[fox-selection] save failed (DATA_DIR writable?):", e?.message || e);
+    return res.status(500).json({ error: "សរសេរ db មិនបាន: " + (e?.code || e?.message || "write error") });
+  }
   try { catalog.clearPublicCatalogCache?.(); } catch {}
   res.json({ ok: true, foxSelection });
 });
