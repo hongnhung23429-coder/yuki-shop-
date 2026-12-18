@@ -183,8 +183,25 @@
       S.busy = false;
       var d = r.data || {};
       if (!r.ok) {
-        var code = d.error || d.detail || "";
-        S.err = ERR[code] || (d.message ? String(d.message) : (code === "qr_failed" ? "Could not create the payment QR. Please try again or contact support." : "Checkout failed. Please try again."));
+        var code = d.error || "";
+        if (code === "not_configured") {
+          S.err = d.detail === "topup_api_missing"
+            ? "The game top-up service is not configured. Please contact support."
+            : "The payment gateway is not configured. Please contact support.";
+        } else if (code === "qr_failed") {
+          S.err = "Could not create the payment QR. Please try again or contact support.";
+        } else {
+          S.err = ERR[code] || ({
+            csrf: "Your session expired. Refresh the page and try again.",
+            login_required: "Please login with Telegram to continue.",
+            insufficient_wallet: "Your wallet balance is too low.",
+            wallet_fail: "Wallet payment failed. Please try again or contact support.",
+            pack_unavailable: "This package is no longer available. Please choose another package.",
+            catalog_unavailable: "The game catalog is temporarily unavailable. Please try again.",
+            network: "Connection failed. Check your internet and try again.",
+            server_error: "Checkout failed unexpectedly. Please contact support."
+          })[code] || (d.message ? String(d.message) : "Checkout failed. Please try again.");
+        }
         return render();
       }
       var p = d.payment || {};
