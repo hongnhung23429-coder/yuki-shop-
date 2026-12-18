@@ -33,6 +33,16 @@ export default function SettingsAdmin() {
     api("/api/admin/suppliers/status").then(setSupStatus).catch(() => {});
   }
 
+  const [dnsGuide, setDnsGuide] = useState(null);
+  async function loadDnsGuide() {
+    setDnsGuide(null);
+    try {
+      setDnsGuide(await api("/api/admin/site/dns-guide?domain=" + encodeURIComponent(form.siteDomain || "")));
+    } catch {
+      setDnsGuide({ error: "ដាក់ domain ជាមុន ហើយចុច Save" });
+    }
+  }
+
   async function checkSite() {
     setSiteChecking(true);
     setSiteCheck(null);
@@ -553,6 +563,27 @@ export default function SettingsAdmin() {
               autoComplete="off"
             />
           </Field>
+          <button type="button" className="ad-btn ghost" onClick={loadDnsGuide} style={{ marginRight: 8 }}>
+            បង្កើត URL/record សម្រាប់ Namecheap
+          </button>
+          {dnsGuide ? (
+            <div className="ad-muted" style={{ marginTop: 6, marginBottom: 8 }}>
+              {dnsGuide.error ? <p>❌ {dnsGuide.error}</p> : (
+                <>
+                  {dnsGuide.target ? <p>Target URL: <code>https://{dnsGuide.target}</code></p> : null}
+                  {(dnsGuide.records || []).map((r, i) => (
+                    <p key={i}>
+                      <b>{r.type}</b><br />
+                      Host: <code>{r.host}</code><br />
+                      Value: <code>{r.value}</code><br />
+                      TTL: <code>{r.ttl}</code>
+                    </p>
+                  ))}
+                  {(dnsGuide.notes || []).map((n, i) => <p key={"n" + i}>• {n}</p>)}
+                </>
+              )}
+            </div>
+          ) : null}
           <button type="button" className="ad-btn ghost" disabled={siteChecking} onClick={checkSite}>
             {siteChecking ? "…" : "ពិនិត្យ domain (DNS + ទៅដល់ server នេះ?)"}
           </button>

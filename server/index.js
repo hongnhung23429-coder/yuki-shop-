@@ -3268,6 +3268,37 @@ const isPrivateIp = (ip) =>
     ? /^(10\.|127\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)
     : /^(::1|::|fe80:|fc|fd)/i.test(ip);
 
+/** Admin: DNS records to paste into Namecheap for the chosen domain (target = this server's own host). */
+app.get("/api/admin/site/dns-guide", adminAuth, (req, res) => {
+  const url = normalizeSiteUrl(req.query.domain || getSettings()?.siteDomain || "");
+  if (!url) return res.status(400).json({ ok: false, error: "ដាក់ domain ជាមុន" });
+  const domain = new URL(url).hostname;
+  // Target = the host this panel is served from (e.g. yuki-xxxx.onrender.com), unless that is the domain itself.
+  let target = "";
+  try { target = new URL(String(process.env.RENDER_EXTERNAL_URL || "")).hostname; } catch {}
+  const reqHost = String(req.headers["x-forwarded-host"] || req.get("host") || "").split(",")[0].trim().split(":")[0].toLowerCase();
+  if (!target && reqHost && reqHost !== domain) target = reqHost;
+  const twoLevel = /\.(com|org|net|edu|gov)\.[a-z]{2}$|\.(co|ac|org)\.(uk|nz|jp)$/i.test(domain);
+  const labels = domain.split(".");
+  const rootLabels = twoLevel ? 3 : 2;
+  const isSub = labels.length > rootLabels;
+  const sub = isSub ? labels.slice(0, labels.length - rootLabels).join(".") : "@";
+  const out = { ok: true, domain, target, isSubdomain: isSub, records: [], notes: [] };
+  if (!target) {
+    out.notes.push("រក target host មិនឃើញ — បើកផ្ទាំង Admin តាម URL របស់ host (ឧ. xxx.onrender.com) រួចសាកម្តងទៀត។");
+    return res.json(out);
+  }
+  if (isSub) {
+    out.records.push({ type: "CNAME Record", host: sub, value: target, ttl: "Automatic" });
+  } else {
+    out.records.push({ type: "URL Redirect Record (Unmasked)", host: "@", value: `https://${target}`, ttl: "Automatic" });
+    out.notes.push("Namecheap មិនអនុញ្ញាត CNAME លើ @ ទេ។ ប្រើ subdomain (ឧ. shop." + domain + ") ឬ Cloudflare ដើម្បីឲ្យ domain ដើមដំណើរការ (ជាមួយ HTTPS ពេញ)។");
+  }
+  out.notes.push("Namecheap → Domain List → Manage → Advanced DNS → Add New Record (nameserver ត្រូវជា Namecheap BasicDNS)។");
+  out.notes.push("បើ host មិនទទួលស្គាល់ domain (Render ជាដើម) ត្រូវ Add custom domain នៅ host ឬប្រើ Cloudflare Host-header rewrite។");
+  res.json(out);
+});
+
 /** Admin: does this domain point at THIS server? DNS lookup + HTTPS probe of /api/health (compares boot id). */
 app.post("/api/admin/site/check", adminAuth, async (req, res) => {
   const url = normalizeSiteUrl(req.body?.domain || getSettings()?.siteDomain || "");
