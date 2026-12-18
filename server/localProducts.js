@@ -264,12 +264,11 @@ function ttkPackImage(p) {
 }
 
 /**
- * Storefront allow-list. By default only TikTok Khmer is sold; every other service (local Roblox items and all
- * supplier games from Kairozen/Khmer/Fox/Bay2Game/Anajak) is hidden from Home, Admin lists and checkout.
- * Override with ENV STOREFRONT_ONLY="id1,id2" or STOREFRONT_ONLY="*" to show everything again.
+ * Storefront allow-list. By default all services are eligible to show; supplier games still need to be enabled
+ * in Admin. Set ENV STOREFRONT_ONLY="id1,id2" to restrict the storefront to selected services.
  */
 export function allowedGameIds() {
-  const raw = String(process.env.STOREFRONT_ONLY ?? "tiktok-khmer").trim();
+  const raw = String(process.env.STOREFRONT_ONLY ?? "*").trim();
   if (raw === "*") return null; // null = no restriction
   return new Set(raw.split(",").map((x) => x.trim()).filter(Boolean));
 }
