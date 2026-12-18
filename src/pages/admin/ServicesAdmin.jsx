@@ -1059,39 +1059,47 @@ function KairozenApiCard({ onSaved }) {
     }
   }
 
+  const ok = !!st?.configured;
   return (
-    <section className="ad-card">
-      <h2>
-        API Kairozen Store
-        {st ? <small> · {st.configured ? "✅ ដាក់រួច" : "⚠️ មិនទាន់ដាក់"}</small> : null}
-      </h2>
-      <p className="ad-hint">
-        URL បច្ចុប្បន្ន: <code>{st?.baseUrl || "…"}</code> · ប្រសិនបើ ENV (KAIROZEN_*) ត្រូវបានកំណត់នៅ host វាមានអាទិភាពជាង។ ទុក API Key ទទេ = រក្សា key ចាស់។
-      </p>
-      <div className="ad-grid-2">
-        <label className="ad-field">
+    <section className="ad-card kz-card">
+      <div className="kz-head">
+        <span className="kz-ico" aria-hidden="true">🔗</span>
+        <div className="kz-title">
+          <h2>ភ្ជាប់ API Kairozen Store</h2>
+          <p>បំពេញ 3 ប្រអប់ខាងក្រោម រួចចុច «រក្សាទុក + Test»</p>
+        </div>
+        <span className={"kz-badge " + (ok ? "ok" : "warn")}>{ok ? "● ភ្ជាប់រួច" : "● មិនទាន់ដាក់"}</span>
+      </div>
+
+      <div className="kz-grid">
+        <label className="kz-field kz-wide">
           <span>URL Kairozen Store</span>
           <input value={f.kairozenBaseUrl} onChange={(e) => setF({ ...f, kairozenBaseUrl: e.target.value })} placeholder="https://kairozen-store-nocb.onrender.com" autoComplete="off" />
+          <small>បច្ចុប្បន្ន: <code>{st?.baseUrl || "…"}</code> (ប្រព័ន្ធបន្ថែម /v1 ឲ្យស្វ័យប្រវត្តិ)</small>
         </label>
-        <label className="ad-field">
-          <span>UID (លេខ)</span>
+        <label className="kz-field">
+          <span>UID</span>
           <input value={f.kairozenUid} onChange={(e) => setF({ ...f, kairozenUid: e.target.value })} placeholder="12345" inputMode="numeric" autoComplete="off" />
         </label>
-        <label className="ad-field">
+        <label className="kz-field">
           <span>API Key</span>
           <input
             type="password"
             value={f.kairozenApiKey === "••••••••" ? "" : f.kairozenApiKey}
             onChange={(e) => setF({ ...f, kairozenApiKey: e.target.value })}
-            placeholder={f.kairozenApiKey ? "••••••••" : "key"}
+            placeholder={f.kairozenApiKey ? "•••••••• (ទុកទទេ = រក្សា key ចាស់)" : "ដាក់ API Key"}
             autoComplete="new-password"
           />
         </label>
       </div>
-      <button type="button" className="ad-btn" disabled={busy} onClick={save}>
-        {busy ? "…" : "រក្សាទុក + Test"}
-      </button>
-      {msg ? <p className="ad-muted" style={{ marginTop: 8 }}>{msg}</p> : null}
+
+      <div className="kz-foot">
+        <button type="button" className="kz-btn" disabled={busy} onClick={save}>
+          {busy ? "កំពុងដំណើរការ…" : "រក្សាទុក + Test"}
+        </button>
+        {msg ? <span className="kz-msg">{msg}</span> : null}
+      </div>
+      <p className="kz-note">ENV (KAIROZEN_*) នៅលើ host មានអាទិភាពជាងតម្លៃទីនេះ។</p>
     </section>
   );
 }
@@ -1389,7 +1397,7 @@ function FoxPanel({ cfg = FOX_CFG } = {}) {
 
 
 export default function ServicesAdmin() {
-  const [tab, setTab] = useState("local"); // local | khmer | fox
+  const [tab, setTab] = useState("fox"); // fox | local
   const [games, setGames] = useState(null);
   const [sel, setSel] = useState({ markupPercent: 0, games: {} });
   const [err, setErr] = useState("");
@@ -1508,23 +1516,14 @@ export default function ServicesAdmin() {
 
   return (
     <div className="ad-page-services">
-      <PageHead km="សេវាកម្ម" en="Local · Khmer · Kairozen · Bay2Game · Anajak" />
+      <PageHead km="សេវាកម្ម" en="Local stock · Kairozen Store" />
 
       <div className="ad-svc-tabs" role="tablist">
-        <button type="button" role="tab" className={tab === "local" ? "on" : ""} onClick={() => setTab("local")}>
-          ស្តុក / Live Chat
-        </button>
-        <button type="button" role="tab" className={tab === "khmer" ? "on" : ""} onClick={() => setTab("khmer")}>
-          Khmer TopUp
-        </button>
         <button type="button" role="tab" className={tab === "fox" ? "on" : ""} onClick={() => setTab("fox")}>
           Kairozen Store
         </button>
-        <button type="button" role="tab" className={tab === "b2g" ? "on" : ""} onClick={() => setTab("b2g")}>
-          Bay2Game
-        </button>
-        <button type="button" role="tab" className={tab === "anajak" ? "on" : ""} onClick={() => setTab("anajak")}>
-          Anajak Top Up
+        <button type="button" role="tab" className={tab === "local" ? "on" : ""} onClick={() => setTab("local")}>
+          ស្តុក / Live Chat
         </button>
       </div>
 
@@ -1532,10 +1531,8 @@ export default function ServicesAdmin() {
 
       
       {tab === "fox" ? <FoxPanel /> : null}
-      {tab === "b2g" ? <FoxPanel key="b2g" cfg={B2G_CFG} /> : null}
-      {tab === "anajak" ? <FoxPanel key="anajak" cfg={ANAJAK_CFG} /> : null}
-
-      {tab === "khmer" || tab === "topup" ? (
+            
+      {false ? ( /* Khmer TopUp panel disabled: Yuki uses Kairozen Store only */
       <>
       <PageHead km="Khmer TopUp" en="Games from Khmer TopUp API only — separate from Fox">
         {stateLabel}
