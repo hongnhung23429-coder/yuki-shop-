@@ -824,3 +824,17 @@ html{font-synthesis:none}
 .dr-login svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.dr-back,.dr-panel{transition:none}}
 @media (max-width:460px){.logo .wm{display:none!important}.tg-login-btn{max-width:none!important}}
+
+/* Header brand name must stay visible on phones.
+   Before: the login button took the free width, squeezing the logo, and <=360px hid .wm entirely. */
+@media (max-width: 900px) {
+  header .logo { flex: 0 0 auto !important; min-width: auto !important; }
+  header .logo .wm { display: inline !important; font-size: 15px; overflow: visible !important; max-width: none !important; }
+  header .tg-login-btn { flex: 1 1 0 !important; min-width: 0 !important; max-width: none !important; margin-left: auto; justify-content: flex-end; }
+  header .tg-login-btn .tg-login-text small { display: none !important; }
+  header .tg-login-btn .tg-login-text b { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+}
+@media (max-width: 360px) {
+  header .logo .wm { display: inline !important; font-size: 13px; }
+  header .logo .mark, header img.mark { width: 34px !important; height: 34px !important; }
+}
