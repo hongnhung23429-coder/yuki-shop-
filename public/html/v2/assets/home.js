@@ -1,35 +1,9 @@
-/* v2 home: promo, banners from Admin settings + game grid */
+/* v2 home: banners from Admin settings + game grid */
 (function () {
   "use strict";
   var E = window.V2.esc, M = window.V2.money;
 
-  function bindPromoCopy() {
-    document.querySelectorAll(".promo-copy").forEach(function (btn) {
-      btn.onclick = function () {
-        var code = btn.dataset.code, old = btn.textContent;
-        function done() {
-          btn.textContent = "បានចម្លង";
-          btn.classList.add("copied");
-          setTimeout(function () {
-            btn.textContent = old;
-            btn.classList.remove("copied");
-          }, 1800);
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText)
-          navigator.clipboard.writeText(code).then(done, function () {});
-        else {
-          var t = document.createElement("textarea");
-          t.value = code;
-          document.body.appendChild(t);
-          t.select();
-          try { document.execCommand("copy"); done(); } catch (e) {}
-          t.remove();
-        }
-      };
-    });
-  }
-
-  // Banners + promo from /api/settings
+  // Banners from /api/settings
   fetch("/api/settings", { credentials: "same-origin", cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(function (s) {
@@ -71,20 +45,8 @@
           start();
         }
       }
-      // Promo cards: only when coupons enabled (do not advertise dead codes)
-      var promo = document.querySelector(".promo-grid");
-      if (promo) {
-        if (!s.couponsEnabled) {
-          promo.style.display = "none";
-        } else {
-          promo.style.display = "";
-          bindPromoCopy();
-        }
-      }
     })
-    .catch(function () {
-      bindPromoCopy();
-    });
+    .catch(function () {});
 
   var grid = document.getElementById("grid"),
     count = document.getElementById("count"),
