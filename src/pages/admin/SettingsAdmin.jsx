@@ -26,9 +26,23 @@ export default function SettingsAdmin() {
   const [integStatus, setIntegStatus] = useState(null);
   const [supStatus, setSupStatus] = useState(null);
   const [supTest, setSupTest] = useState({}); // id -> text
+  const [siteCheck, setSiteCheck] = useState(null);
+  const [siteChecking, setSiteChecking] = useState(false);
 
   function loadSupStatus() {
     api("/api/admin/suppliers/status").then(setSupStatus).catch(() => {});
+  }
+
+  async function checkSite() {
+    setSiteChecking(true);
+    setSiteCheck(null);
+    try {
+      setSiteCheck(await api("/api/admin/site/check", { method: "POST", body: JSON.stringify({ domain: form.siteDomain || "" }) }));
+    } catch {
+      setSiteCheck({ error: "ហៅមិនបាន" });
+    } finally {
+      setSiteChecking(false);
+    }
   }
 
   async function testSupplier(id) {
@@ -539,6 +553,23 @@ export default function SettingsAdmin() {
               autoComplete="off"
             />
           </Field>
+          <button type="button" className="ad-btn ghost" disabled={siteChecking} onClick={checkSite}>
+            {siteChecking ? "…" : "ពិនិត្យ domain (DNS + ទៅដល់ server នេះ?)"}
+          </button>
+          {siteCheck ? (
+            <div className="ad-muted" style={{ marginTop: 6 }}>
+              {siteCheck.error ? <p>❌ {siteCheck.error}</p> : (
+                <>
+                  <p><b>{siteCheck.hint}</b></p>
+                  <p>
+                    {siteCheck.dns?.cname?.length ? <>CNAME: <code>{siteCheck.dns.cname.join(", ")}</code><br /></> : null}
+                    {siteCheck.dns?.a?.length ? <>A: <code>{siteCheck.dns.a.join(", ")}</code><br /></> : null}
+                    {siteCheck.status ? <>HTTPS: <code>{siteCheck.status}</code></> : null}
+                  </p>
+                </>
+              )}
+            </div>
+          ) : null}
           {supStatus?.site?.webhooks ? (
             <p className="ad-muted" style={{ marginTop: 6 }}>
               Webhook khqrpay: <code>{supStatus.site.webhooks.khqrpay}</code>

@@ -51,6 +51,8 @@ import * as robloxLookup from "./robloxLookup.js";
 import * as robloxPayout from "./robloxPayout.js";
 import * as tiktokLookup from "./tiktokLookup.js";
 import * as catalog from "./catalog.js";
+import dnsp from "node:dns/promises";
+import net from "node:net";
 import { credSource, SUPPLIER_SECRET_FIELDS, SUPPLIER_PLAIN_FIELDS, publicBaseUrl, normalizeSiteUrl } from "./credentials.js";
 import { isGiftCodeProduct, localCatalog, DEFAULT_LOCAL_PRODUCTS, cleanBanners, isHiddenLocal } from "./localProducts.js";
 import {
@@ -815,9 +817,11 @@ app.get("/api/ticker", (_req, res) => {
   }
 });
 
+const BOOT_ID = crypto.randomBytes(8).toString("hex"); // changes on every start; lets Admin prove a domain reaches THIS server
 app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
+    boot: BOOT_ID,
     name: "YUKI STORE",
     payment: rielPay.isReady(),
     topup: khmerTopup.isTopupReady(),
@@ -3257,6 +3261,47 @@ app.get("/api/admin/suppliers/status", adminAuth, (_req, res) => {
       webhooks: publicBaseUrl() ? { khqrpay: publicBaseUrl() + "/api/webhook/khqrpay", anajak: publicBaseUrl() + "/api/webhook/anajak" } : null,
     },
   });
+});
+
+const isPrivateIp = (ip) =>
+  net.isIP(ip) === 4
+    ? /^(10\.|127\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)
+    : /^(::1|::|fe80:|fc|fd)/i.test(ip);
+
+/** Admin: does this domain point at THIS server? DNS lookup + HTTPS probe of /api/health (compares boot id). */
+app.post("/api/admin/site/check", adminAuth, async (req, res) => {
+  const url = normalizeSiteUrl(req.body?.domain || getSettings()?.siteDomain || "");
+  if (!url) return res.status(400).json({ ok: false, error: "domain មិនត្រឹមត្រូវ ឬមិនទាន់ដាក់" });
+  const host = new URL(url).hostname;
+  const out = { domain: host, dns: { cname: [], a: [], aaaa: [] }, reachable: false, sameServer: false, hint: "" };
+  const safe = async (fn) => { try { return await fn(); } catch { return []; } };
+  out.dns.cname = await safe(() => dnsp.resolveCname(host));
+  out.dns.a = await safe(() => dnsp.resolve4(host));
+  out.dns.aaaa = await safe(() => dnsp.resolve6(host));
+  const ips = [...out.dns.a, ...out.dns.aaaa];
+  if (!ips.length) {
+    out.hint = "DNS មិនទាន់រកឃើញ — ពិនិត្យ record នៅ Namecheap/Cloudflare ហើយរង់ចាំ propagate (៥ នាទី–២៤ ម៉ោង)។";
+    return res.json({ ok: true, ...out });
+  }
+  if (ips.some(isPrivateIp)) {
+    out.hint = "domain ចង្អុលទៅ IP ឯកជន — មិនអាចសាកបាន។";
+    return res.json({ ok: true, ...out });
+  }
+  try {
+    const r = await fetch(`https://${host}/api/health`, { redirect: "manual", signal: AbortSignal.timeout(9000), headers: { "User-Agent": "YukiSiteCheck/1.0" } });
+    out.reachable = true;
+    out.status = r.status;
+    const j = await r.json().catch(() => null);
+    out.sameServer = !!(j && j.boot === BOOT_ID);
+    out.hint = out.sameServer
+      ? "✅ domain ទៅដល់ server នេះត្រឹមត្រូវ"
+      : r.status === 404 || r.status === 421
+        ? "DNS រួចហើយ តែ host មិនទទួលស្គាល់ domain (ត្រូវ Add custom domain នៅ host ឬប្រើ Cloudflare Host-header rewrite)"
+        : "domain ឆ្លើយតប តែមិនមែន server នេះ (ប្រហែលនៅចង្អុលទៅ server ចាស់ ឬ cache DNS)";
+  } catch (e) {
+    out.hint = "DNS រួច តែ HTTPS មិនទាន់ដំណើរការ (" + String(e?.cause?.code || e?.message || "error").slice(0, 60) + ") — HTTPS/certificate ប្រហែលមិនទាន់រួច។";
+  }
+  res.json({ ok: true, ...out });
 });
 
 /** Check a supplier key by reading the account balance (read-only, no order is placed). */

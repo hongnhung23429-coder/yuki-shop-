@@ -46,3 +46,6 @@ Note: the data folder (`DATA_DIR`) holds these keys in plain JSON, so keep it on
 Admin -> Settings -> Supplier API -> **Domain** (`siteDomain`) sets the public URL used for the khqrpay webhook, ABA open-links
 and the Anajak callback. Priority: ENV `PUBLIC_BASE_URL` / `PUBLIC_SITE_URL` / `SITE_URL` > Admin domain > host URL.
 This does not attach the domain to your host: add the DNS record (Namecheap) and the custom domain at the host as well.
+
+**Check domain**: the "ពិនិត្យ domain" button in Admin resolves the domain's DNS and calls `https://<domain>/api/health`;
+if the returned `boot` id equals this server's, the domain really reaches this server.
