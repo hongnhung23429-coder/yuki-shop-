@@ -3746,6 +3746,10 @@ if (fs.existsSync(DIST)) {
       maxAge: isProd ? "7d" : 0,
       setHeaders: (res, filePath) => {
         const f = path.basename(filePath);
+        const relativePath = path.relative(DIST, filePath);
+        if (relativePath.startsWith(`v2-assets${path.sep}`) && /\.(js|css)$/i.test(f)) {
+          res.setHeader("Cache-Control", "no-cache");
+        }
         // The service worker + manifest must always be revalidated so app updates reach installed users.
         if (f === "sw.js" || f === "manifest.webmanifest" || f === "offline.html") {
           res.setHeader("Cache-Control", "no-cache");
