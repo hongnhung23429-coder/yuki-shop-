@@ -55,7 +55,13 @@ function maybeAlert(key, text) {
     .catch((e) => console.warn("[security-alert]", e?.message || e));
 }
 
+/** Owner-controlled (Render ENV): comma-separated IPs that are never locked, e.g. your home/mobile IP. */
+function trustedIps() {
+  return String(process.env.TRUSTED_IPS || "").split(",").map((x) => x.trim()).filter(Boolean);
+}
+
 export function isIpLocked(ip) {
+  if (trustedIps().includes(ip)) return false;
   const until = ipLocks.get(ip);
   if (!until) return false;
   if (now() >= until) {
@@ -66,6 +72,7 @@ export function isIpLocked(ip) {
 }
 
 export function lockIp(ip, minutes = 20, reason = "flood") {
+  if (trustedIps().includes(ip)) return 0;
   const ms = Math.max(1, Number(minutes) || 20) * 60_000;
   const until = now() + ms;
   ipLocks.set(ip, until);
@@ -777,6 +784,15 @@ function persistLocks() {
     const t = Date.now();
     for (const [ip, until] of Object.entries(j.locks || {})) if (Number(until) > t) ipLocks.set(ip, Number(until));
     for (const [ip, row] of Object.entries(j.strikes || {})) lockStrikes.set(ip, row);
+    // Owner escape hatch: UNLOCK_IPS_ON_BOOT="*" (all) or "1.2.3.4,5.6.7.8" clears saved locks + strikes. Remove the ENV after use.
+    const un = String(process.env.UNLOCK_IPS_ON_BOOT || "").trim();
+    if (un) {
+      const list = un === "*" ? null : un.split(",").map((x) => x.trim()).filter(Boolean);
+      for (const ip of [...ipLocks.keys()]) if (!list || list.includes(ip)) ipLocks.delete(ip);
+      for (const ip of [...lockStrikes.keys()]) if (!list || list.includes(ip)) lockStrikes.delete(ip);
+      persistLocks();
+      console.log(`[ip-locks] UNLOCK_IPS_ON_BOOT applied (${list ? list.join(",") : "all"})`);
+    }
     console.log(`[ip-locks] restored ${ipLocks.size} locked IPs`);
   } catch (e) {
     console.warn("[ip-locks] load failed:", e.message);

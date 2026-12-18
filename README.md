@@ -55,3 +55,6 @@ if the returned `boot` id equals this server's, the domain really reaches this s
 Default URL: `https://kairozen-store-nocb.onrender.com` (the app appends `/v1`).
 Fill **URL / UID / API Key** in Admin → Services → Kairozen Store (card "API Kairozen Store"), or in Settings → Supplier API.
 ENV `KAIROZEN_BASE_URL`, `KAIROZEN_UID`, `KAIROZEN_API_KEY` override the admin values. Never commit keys.
+
+## IP lock (`ip_locked`)
+Locks are saved to disk. Owner tools (Render ENV): `UNLOCK_IPS_ON_BOOT=*` (or a comma list of IPs) clears saved locks at the next start — remove it afterwards; `TRUSTED_IPS=<your ip>` is never locked.
