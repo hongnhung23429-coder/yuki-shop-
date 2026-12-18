@@ -27,11 +27,11 @@ Banners live in Admin → Settings/Services (original porpor banner manager).
 - Replace `YOUR-DOMAIN` placeholders when you have a domain.
 - The original author's branding (logo/banner) was replaced; `public/images/yuki-logo.png` is the new mark.
 
-## Storefront allow-list (TikTok Khmer only)
+## Storefront allow-list
 
-By default only the `tiktok-khmer` service is sold. All other local services (Roblox) and every supplier game
-(Kairozen, Khmer, Fox, Bay2Game, Anajak) are hidden from Home, the admin lists and checkout, and suppliers are not queried.
-Set the ENV `STOREFRONT_ONLY` to change this: `tiktok-khmer,robux-send` (several ids) or `*` (show everything).
+By default all local and supplier services are eligible to appear. Supplier games must still be enabled in Admin,
+and their provider must be configured. To restrict the storefront, set ENV `STOREFRONT_ONLY` to a comma-separated
+list of service IDs, such as `tiktok-khmer,robux-send`; use `*` to show everything.
 
 ## Supplier API keys in Admin
 

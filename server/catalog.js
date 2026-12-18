@@ -339,11 +339,16 @@ export async function findPack(gameId, packId) {
   const all = await publicCatalog();
   const game = all.find((g) => String(g.id) === String(gameId));
   if (!game) return null;
-  // re-fetch with cost for checkout: try storefronts that keep cost
-  const withCost =
-    (await storefront()).find((g) => String(g.id) === String(gameId)) ||
-    (await foxStorefront()).find((g) => String(g.id) === String(gameId)) ||
-    (await b2gStorefront()).find((g) => String(g.id) === String(gameId));
+  // Load prices from this game's provider only; another supplier being unavailable must not block checkout.
+  const loadProvider =
+    game.provider === "fox" ? foxStorefront
+      : game.provider === "bay2game" ? b2gStorefront
+        : game.provider === "anajak" ? anajakStorefront
+          : game.provider === "khmer" ? storefront
+            : null;
+  const withCost = loadProvider
+    ? (await loadProvider()).find((g) => String(g.id) === String(gameId))
+    : null;
   const g = withCost || game;
   const pack = (g.packs || []).find((p) => String(p.id) === String(packId));
   return pack ? { game: g, pack } : null;
