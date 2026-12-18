@@ -208,6 +208,33 @@ export function warmFoxProducts() {
   }, TTL_MS).unref?.();
 }
 
+/** Turn whatever image reference the Kairozen API returns into an https URL the storefront can load. */
+export function mediaUrl(v, base = kairozenBaseUrl()) {
+  let u = "";
+  if (typeof v === "string") u = v;
+  else if (v && typeof v === "object") u = String(v.url || v.src || v.path || v.href || "");
+  u = u.trim();
+  if (!u || /^(javascript|data:text|vbscript):/i.test(u)) return "";
+  if (u.startsWith("data:image/")) return u;
+  if (u.startsWith("//")) u = "https:" + u;
+  if (/^http:\/\//i.test(u)) u = "https://" + u.slice(7);
+  if (/^https:\/\//i.test(u)) return u;
+  try {
+    return new URL(u.startsWith("/") ? u : "/" + u, base).toString();
+  } catch {
+    return "";
+  }
+}
+
+function pickImage(o) {
+  if (!o || typeof o !== "object") return "";
+  for (const k of ["image", "image_url", "imageUrl", "icon", "icon_url", "iconUrl", "logo", "logo_url", "thumbnail", "thumb", "cover", "banner", "picture", "photo"]) {
+    const u = mediaUrl(o[k]);
+    if (u) return u;
+  }
+  return "";
+}
+
 export function normalizeGamesPayload(data) {
   const out = [];
   if (!data || typeof data !== "object") return out;
@@ -239,7 +266,7 @@ export function normalizeGamesPayload(data) {
             p.open !== false &&
             p.active !== false &&
             p.unavailable !== true,
-          image: String(p.image || p.icon || ""),
+          image: pickImage(p),
         };
       })
       .filter((p) => p.id && Number.isFinite(p.cost));
@@ -264,7 +291,7 @@ export function normalizeGamesPayload(data) {
       needsZone,
       packs,
       provider: "fox",
-      image: String(g.image || g.icon || g.logo || ""),
+      image: pickImage(g),
       mark: String(g.name || slug).slice(0, 2).toUpperCase(),
       hue: 25,
     });
