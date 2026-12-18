@@ -301,9 +301,10 @@ export function normalizeGamesPayload(data) {
 
 /* ---------- lookup + orders ---------- */
 
-/** Kairozen has no player-lookup endpoint: accept the ID softly (player can still pay). */
-export async function checkId(game, playerId) {
-  return { valid: null, soft: true, player_id: String(playerId || "") };
+export async function checkId(game, playerId, serverId) {
+  const body = { player_id: String(playerId || "") };
+  if (serverId) body.server_id = String(serverId);
+  return apiPost(`/games/${encodeURIComponent(game)}/lookup`, body);
 }
 
 export async function placeOrder({
