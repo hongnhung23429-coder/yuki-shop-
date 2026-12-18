@@ -53,7 +53,7 @@ import * as tiktokLookup from "./tiktokLookup.js";
 import * as catalog from "./catalog.js";
 import dnsp from "node:dns/promises";
 import net from "node:net";
-import { credSource, SUPPLIER_SECRET_FIELDS, SUPPLIER_PLAIN_FIELDS, publicBaseUrl, normalizeSiteUrl } from "./credentials.js";
+import { credSource, SUPPLIER_SECRET_FIELDS, SUPPLIER_PLAIN_FIELDS, publicBaseUrl, normalizeSiteUrl, normalizeApiBase } from "./credentials.js";
 import { isGiftCodeProduct, localCatalog, DEFAULT_LOCAL_PRODUCTS, cleanBanners, isHiddenLocal } from "./localProducts.js";
 import {
   clientIp,
@@ -3194,6 +3194,12 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
     patch.kairozenUid = String(patch.kairozenUid || "").replace(/\D/g, "").slice(0, 20);
     supplierChanged = true;
   }
+  if ("kairozenBaseUrl" in patch) {
+    const raw = String(patch.kairozenBaseUrl || "").trim();
+    patch.kairozenBaseUrl = raw ? normalizeApiBase(raw) : "";
+    if (raw && !patch.kairozenBaseUrl) return res.status(400).json({ error: "Kairozen URL មិនត្រឹមត្រូវ (ត្រូវជា https://... ហើយមិនមែន IP ឯកជន)" });
+    supplierChanged = true;
+  }
   if ("siteDomain" in patch) {
     patch.siteDomain = normalizeSiteUrl(patch.siteDomain); // "" clears it
     supplierChanged = true;
@@ -3202,7 +3208,7 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
     patch.kqpRail = /^bakong$/i.test(String(patch.kqpRail || "")) ? "bakong" : "aba";
     supplierChanged = true;
   }
-  if (supplierChanged) { try { catalog.clearPublicCatalogCache?.(); } catch {} }
+  if (supplierChanged) { try { catalog.clearPublicCatalogCache?.(); } catch {} try { foxTopup.resetFoxCache?.(); } catch {} }
   if ("paymentGateway" in patch) delete patch.paymentGateway;
   if (patch.specialItems !== undefined) {
     const list = Array.isArray(patch.specialItems) ? patch.specialItems : [];
@@ -3251,7 +3257,7 @@ app.get("/api/admin/suppliers/status", adminAuth, (_req, res) => {
   const row = (envNames, key) => { const source = credSource(envNames, key); return { configured: source !== "none", source }; };
   res.json({
     kqp: { ...row(["KQP_API_KEY"], "kqpApiKey"), webhookSecret: row(["KQP_WEBHOOK_SECRET"], "kqpWebhookSecret").configured },
-    kairozen: { configured: foxTopup.isFoxReady(), uid: row(["KAIROZEN_UID"], "kairozenUid").source, apiKey: row(["KAIROZEN_API_KEY"], "kairozenApiKey").source },
+    kairozen: { configured: foxTopup.isFoxReady(), baseUrl: foxTopup.kairozenBaseUrl(), uid: row(["KAIROZEN_UID"], "kairozenUid").source, apiKey: row(["KAIROZEN_API_KEY"], "kairozenApiKey").source },
     khmer: row(["KHMER_TOPUP_API_KEY"], "khmerTopupApiKey"),
     bay2game: row(["BAY2GAME_API_KEY"], "bay2gameApiKey"),
     anajak: row(["ANAJAK_API_KEY", "ANAJAK_KEY"], "anajakApiKey"),

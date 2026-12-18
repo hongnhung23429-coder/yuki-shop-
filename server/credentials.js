@@ -49,6 +49,25 @@ export function publicBaseUrl() {
   return admin || normalizeSiteUrl(process.env.RENDER_EXTERNAL_URL);
 }
 
+/**
+ * Supplier API base: "https://host" (optional trailing /v1 or slashes removed). https only (http only for localhost);
+ * private/loopback IP literals are refused. Returns "" when invalid.
+ */
+export function normalizeApiBase(v) {
+  const t = String(v ?? "").trim();
+  if (!t) return "";
+  try {
+    const u = new URL(/^https?:\/\//i.test(t) ? t : "https://" + t);
+    const h = u.hostname.toLowerCase();
+    const priv = /^(localhost|127\.|10\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || h === "::1" || h.startsWith("[");
+    if (priv || u.protocol !== "https:" || !h.includes(".")) return "";
+    const path = u.pathname.replace(/\/+$/, "").replace(/\/v1$/i, "");
+    return u.origin + path;
+  } catch {
+    return "";
+  }
+}
+
 /** Settings keys managed from the admin "Supplier API" card (secret = masked in API responses/backups). */
 export const SUPPLIER_SECRET_FIELDS = ["kqpApiKey", "kqpWebhookSecret", "kairozenApiKey", "khmerTopupApiKey", "bay2gameApiKey"];
-export const SUPPLIER_PLAIN_FIELDS = ["kqpRail", "kairozenUid", "siteDomain"];
+export const SUPPLIER_PLAIN_FIELDS = ["kqpRail", "kairozenUid", "kairozenBaseUrl", "siteDomain"];

@@ -49,3 +49,9 @@ This does not attach the domain to your host: add the DNS record (Namecheap) and
 
 **Check domain**: the "ពិនិត្យ domain" button in Admin resolves the domain's DNS and calls `https://<domain>/api/health`;
 if the returned `boot` id equals this server's, the domain really reaches this server.
+
+## Kairozen Store API (Services → Kairozen Store)
+
+Default URL: `https://kairozen-store-nocb.onrender.com` (the app appends `/v1`).
+Fill **URL / UID / API Key** in Admin → Services → Kairozen Store (card "API Kairozen Store"), or in Settings → Supplier API.
+ENV `KAIROZEN_BASE_URL`, `KAIROZEN_UID`, `KAIROZEN_API_KEY` override the admin values. Never commit keys.

@@ -842,7 +842,7 @@ const FOX_CFG = {
   games: "/api/admin/fox-games",
   balance: "/api/admin/fox/balance",
   select: "/api/admin/fox-selection",
-  errHint: "Kairozen API error — ពិនិត្យ KAIROZEN_UID / KAIROZEN_API_KEY",
+  errHint: "Kairozen API error — ពិនិត្យ URL / UID / API Key នៅកាត «API Kairozen Store» ខាងក្រោម",
 };
 const B2G_CFG = {
   label: "Bay2Game",
@@ -1018,6 +1018,83 @@ function AnajakKeyForm({ onSaved }) {
   );
 }
 
+
+/** Kairozen Store API credentials — filled right here in Services (also visible under Settings -> Supplier API). */
+function KairozenApiCard({ onSaved }) {
+  const [f, setF] = useState({ kairozenBaseUrl: "", kairozenUid: "", kairozenApiKey: "" });
+  const [st, setSt] = useState(null);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  function loadStatus() {
+    api("/api/admin/suppliers/status").then((r) => setSt(r?.kairozen || null)).catch(() => {});
+  }
+
+  useEffect(() => {
+    api("/api/admin/settings")
+      .then((x) => setF({ kairozenBaseUrl: x.kairozenBaseUrl || "", kairozenUid: x.kairozenUid || "", kairozenApiKey: x.kairozenApiKey || "" }))
+      .catch(() => {});
+    loadStatus();
+  }, []);
+
+  async function save() {
+    setBusy(true);
+    setMsg("");
+    try {
+      await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(f) });
+      loadStatus();
+      let line = "✅ រក្សាទុករួច";
+      try {
+        const t = await api("/api/admin/suppliers/test", { method: "POST", body: JSON.stringify({ id: "kairozen" }) });
+        line = t.ok ? `✅ ភ្ជាប់បាន${t.balance != null ? ` · សមតុល្យ ${t.balance}` : ""}` : `⚠️ រក្សាទុករួច តែ Test បរាជ័យ: ${t.error || "error"}`;
+      } catch {
+        line = "⚠️ រក្សាទុករួច តែ Test ហៅមិនបាន";
+      }
+      setMsg(line);
+      if (typeof onSaved === "function") onSaved();
+    } catch (e) {
+      setMsg("❌ " + (e?.message || "រក្សាទុកមិនបាន"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="ad-card">
+      <h2>
+        API Kairozen Store
+        {st ? <small> · {st.configured ? "✅ ដាក់រួច" : "⚠️ មិនទាន់ដាក់"}</small> : null}
+      </h2>
+      <p className="ad-hint">
+        URL បច្ចុប្បន្ន: <code>{st?.baseUrl || "…"}</code> · ប្រសិនបើ ENV (KAIROZEN_*) ត្រូវបានកំណត់នៅ host វាមានអាទិភាពជាង។ ទុក API Key ទទេ = រក្សា key ចាស់។
+      </p>
+      <div className="ad-grid-2">
+        <label className="ad-field">
+          <span>URL Kairozen Store</span>
+          <input value={f.kairozenBaseUrl} onChange={(e) => setF({ ...f, kairozenBaseUrl: e.target.value })} placeholder="https://kairozen-store-nocb.onrender.com" autoComplete="off" />
+        </label>
+        <label className="ad-field">
+          <span>UID (លេខ)</span>
+          <input value={f.kairozenUid} onChange={(e) => setF({ ...f, kairozenUid: e.target.value })} placeholder="12345" inputMode="numeric" autoComplete="off" />
+        </label>
+        <label className="ad-field">
+          <span>API Key</span>
+          <input
+            type="password"
+            value={f.kairozenApiKey === "••••••••" ? "" : f.kairozenApiKey}
+            onChange={(e) => setF({ ...f, kairozenApiKey: e.target.value })}
+            placeholder={f.kairozenApiKey ? "••••••••" : "key"}
+            autoComplete="new-password"
+          />
+        </label>
+      </div>
+      <button type="button" className="ad-btn" disabled={busy} onClick={save}>
+        {busy ? "…" : "រក្សាទុក + Test"}
+      </button>
+      {msg ? <p className="ad-muted" style={{ marginTop: 8 }}>{msg}</p> : null}
+    </section>
+  );
+}
 
 function FoxPanel({ cfg = FOX_CFG } = {}) {
   const [games, setGames] = useState(null);
@@ -1196,6 +1273,8 @@ function FoxPanel({ cfg = FOX_CFG } = {}) {
       ) : null}
 
       {err && !(cfg.setup && /not set|not configured/i.test(err)) ? <p className="ad-error">{err}</p> : null}
+
+      {cfg === FOX_CFG ? <KairozenApiCard onSaved={load} /> : null}
 
       <section className="ad-card ad-toolbar fox-bal-bar">
         <div className="ad-search grow">

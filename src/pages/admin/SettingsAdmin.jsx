@@ -625,6 +625,7 @@ export default function SettingsAdmin() {
             id: "kairozen",
             title: "Kairozen Store (kairozenstore.site)",
             fields: [
+              { key: "kairozenBaseUrl", label: "URL Kairozen Store", secret: false, ph: "https://kairozen-store-nocb.onrender.com" },
               { key: "kairozenUid", label: "UID (លេខ)", secret: false, ph: "12345" },
               { key: "kairozenApiKey", label: "API Key", secret: true, ph: "" },
             ],

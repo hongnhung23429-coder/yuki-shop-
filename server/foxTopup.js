@@ -6,13 +6,18 @@
  * Env:
  *   KAIROZEN_UID       reseller id   (header X-Uid)
  *   KAIROZEN_API_KEY   api key       (header X-Api-Key)
- *   KAIROZEN_BASE_URL  default https://www.kairozenstore.site
+ *   KAIROZEN_BASE_URL  default https://kairozen-store-nocb.onrender.com (also settable in Admin -> Services)
  * Orders carry `reference` = our order id, so retries are idempotent.
  */
 import crypto from "crypto";
-import { cred } from "./credentials.js";
+import { cred, normalizeApiBase } from "./credentials.js";
 
-const BASE = (process.env.KAIROZEN_BASE_URL || "https://www.kairozenstore.site").replace(/\/+$/, "") + "/v1";
+export const DEFAULT_KAIROZEN_URL = "https://kairozen-store-nocb.onrender.com";
+/** Base origin of the Kairozen Store API: ENV KAIROZEN_BASE_URL > Admin (Services) > default. */
+export function kairozenBaseUrl() {
+  return normalizeApiBase(cred(["KAIROZEN_BASE_URL"], "kairozenBaseUrl")) || DEFAULT_KAIROZEN_URL;
+}
+const BASE_URL = () => kairozenBaseUrl() + "/v1";
 const uid = () => cred(["KAIROZEN_UID"], "kairozenUid");
 const key = () => cred(["KAIROZEN_API_KEY"], "kairozenApiKey");
 
@@ -29,7 +34,7 @@ async function request(method, path, body) {
   }
   const headers = { "X-Uid": uid(), "X-Api-Key": key(), Accept: "application/json", "User-Agent": "YukiStore/1.0" };
   if (body) headers["Content-Type"] = "application/json";
-  const r = await fetch(`${BASE}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(method === "POST" ? 35000 : 15000) });
+  const r = await fetch(`${BASE_URL()}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(method === "POST" ? 35000 : 15000) });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
     const msg = data?.error?.message || data?.message || data?.detail || data?.error || `HTTP ${r.status}`;
@@ -155,6 +160,8 @@ export async function getBalance() {
 
 const TTL_MS = 90_000;
 let _cache = { at: 0, data: null };
+/** Call after credentials/base URL change so the next catalog read hits the new supplier. */
+export function resetFoxCache() { _cache = { at: 0, data: null }; }
 let _inflight = null;
 
 async function fetchCatalog() {
