@@ -40,3 +40,9 @@ Admin -> Settings -> **Supplier API** lets you paste the keys for khqrpay.site, 
 ENV on the host always takes priority over the Admin value (`KQP_API_KEY`, `KAIROZEN_UID`, `KAIROZEN_API_KEY`,
 `KHMER_TOPUP_API_KEY`, `BAY2GAME_API_KEY`). "Test key" reads the account balance only (no order is placed).
 Note: the data folder (`DATA_DIR`) holds these keys in plain JSON, so keep it on a private persistent disk.
+
+## Site domain in Admin
+
+Admin -> Settings -> Supplier API -> **Domain** (`siteDomain`) sets the public URL used for the khqrpay webhook, ABA open-links
+and the Anajak callback. Priority: ENV `PUBLIC_BASE_URL` / `PUBLIC_SITE_URL` / `SITE_URL` > Admin domain > host URL.
+This does not attach the domain to your host: add the DNS record (Namecheap) and the custom domain at the host as well.

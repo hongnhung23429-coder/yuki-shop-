@@ -51,7 +51,7 @@ import * as robloxLookup from "./robloxLookup.js";
 import * as robloxPayout from "./robloxPayout.js";
 import * as tiktokLookup from "./tiktokLookup.js";
 import * as catalog from "./catalog.js";
-import { credSource, SUPPLIER_SECRET_FIELDS, SUPPLIER_PLAIN_FIELDS } from "./credentials.js";
+import { credSource, SUPPLIER_SECRET_FIELDS, SUPPLIER_PLAIN_FIELDS, publicBaseUrl, normalizeSiteUrl } from "./credentials.js";
 import { isGiftCodeProduct, localCatalog, DEFAULT_LOCAL_PRODUCTS, cleanBanners, isHiddenLocal } from "./localProducts.js";
 import {
   clientIp,
@@ -635,7 +635,7 @@ async function fulfillTopup(order) {
       ? `${order.userId}|${order.zoneId}`
       : String(order.userId || order.target || "");
     const idtrx = String(order.id);
-    const baseUrl = (process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
+    const baseUrl = publicBaseUrl();
     const callback = process.env.ANAJAK_CALLBACK || (baseUrl ? baseUrl + "/api/webhook/anajak" : "");
     updateOrder(order.id, { status: "processing", topupProvider: "anajak" });
     try {
@@ -1589,7 +1589,7 @@ app.get("/api/auth/telegram/start", limit("tglogin", { limit: 30, windowMs: 60_0
   const proto = (req.headers["x-forwarded-proto"] || req.protocol || "https").toString().split(",")[0].trim() || "https";
   let host = (req.headers["x-forwarded-host"] || req.get("host") || "").toString().split(",")[0].trim();
   // Canonical site for OAuth (www) — BotFather domain must match this host
-  const publicUrl = String(process.env.PUBLIC_SITE_URL || process.env.SITE_URL || "").trim().replace(/\/$/, "");
+  const publicUrl = publicBaseUrl();
   if (publicUrl) {
     try {
       const pu = new URL(publicUrl);
@@ -3190,6 +3190,10 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
     patch.kairozenUid = String(patch.kairozenUid || "").replace(/\D/g, "").slice(0, 20);
     supplierChanged = true;
   }
+  if ("siteDomain" in patch) {
+    patch.siteDomain = normalizeSiteUrl(patch.siteDomain); // "" clears it
+    supplierChanged = true;
+  }
   if ("kqpRail" in patch) {
     patch.kqpRail = /^bakong$/i.test(String(patch.kqpRail || "")) ? "bakong" : "aba";
     supplierChanged = true;
@@ -3247,6 +3251,11 @@ app.get("/api/admin/suppliers/status", adminAuth, (_req, res) => {
     khmer: row(["KHMER_TOPUP_API_KEY"], "khmerTopupApiKey"),
     bay2game: row(["BAY2GAME_API_KEY"], "bay2gameApiKey"),
     anajak: row(["ANAJAK_API_KEY", "ANAJAK_KEY"], "anajakApiKey"),
+    site: {
+      url: publicBaseUrl(),
+      source: normalizeSiteUrl(process.env.PUBLIC_BASE_URL || process.env.PUBLIC_SITE_URL || process.env.SITE_URL) ? "env" : (normalizeSiteUrl(getSettings()?.siteDomain) ? "admin" : (publicBaseUrl() ? "host" : "none")),
+      webhooks: publicBaseUrl() ? { khqrpay: publicBaseUrl() + "/api/webhook/khqrpay", anajak: publicBaseUrl() + "/api/webhook/anajak" } : null,
+    },
   });
 });
 

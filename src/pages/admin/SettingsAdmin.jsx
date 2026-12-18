@@ -526,6 +526,29 @@ export default function SettingsAdmin() {
           ប្រសិនបើមាន key នៅ <b>Environment</b> របស់ host (ENV) វាមានអាទិភាពជាង Admin។
           កុំផ្ញើ key ក្នុង chat ហើយ key មិនត្រូវបានបង្ហាញត្រឡប់មកវិញទេ។
         </p>
+        <div style={{ paddingBottom: 12 }}>
+          <p className="ad-provider-title">
+            Domain គេហទំព័រ
+            {supStatus?.site?.url ? <small> · ✅ {supStatus.site.url} ({supStatus.site.source === "env" ? "ENV" : supStatus.site.source === "admin" ? "Admin" : "host"})</small> : <small> · ⚠️ មិនទាន់ដាក់</small>}
+          </p>
+          <Field label="Domain (ឧ. shop.yourdomain.com)" hint="ប្រើសម្រាប់ webhook, QR link និង callback។ ENV PUBLIC_BASE_URL មានអាទិភាព">
+            <input
+              value={form.siteDomain || ""}
+              onChange={(e) => set("siteDomain", e.target.value)}
+              placeholder="shop.yourdomain.com"
+              autoComplete="off"
+            />
+          </Field>
+          {supStatus?.site?.webhooks ? (
+            <p className="ad-muted" style={{ marginTop: 6 }}>
+              Webhook khqrpay: <code>{supStatus.site.webhooks.khqrpay}</code>
+              <br />Webhook Anajak: <code>{supStatus.site.webhooks.anajak}</code>
+            </p>
+          ) : null}
+          <p className="ad-muted" style={{ marginTop: 6 }}>
+            ការដាក់នៅទីនេះមិនភ្ជាប់ domain ទៅ host ទេ។ ត្រូវដាក់ DNS (Namecheap) និង Add custom domain នៅ host ដែរ។
+          </p>
+        </div>
         {[
           {
             id: "kqp",

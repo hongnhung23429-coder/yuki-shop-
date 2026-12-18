@@ -17,6 +17,7 @@
  *           QR_EXPIRE_SEC (default 3600 = 1h), PUBLIC_BASE_URL (for /open-aba)
  */
 import { getSettings } from "./store.js";
+import { publicBaseUrl } from "./credentials.js";
 
 const BASE_URL = process.env.KHMER_SYSTEM_URL || "https://khmer-system.com";
 const CREATE_URL = `${BASE_URL}/aba-api/generate-qr`;
@@ -181,7 +182,7 @@ export async function createQr(amount, billNumber, username, opts = {}) {
           deeplink = `abamobilebank://ababank.com?type=payway&qrcode=${encodeURIComponent(qr_string)}`;
         }
       }
-      const _base = String(process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
+      const _base = publicBaseUrl();
       let open_aba_url = "";
       if (_base && deeplink) {
         const tok = Buffer.from(String(deeplink), "utf8")

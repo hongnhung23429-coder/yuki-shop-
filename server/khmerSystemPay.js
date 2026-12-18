@@ -10,6 +10,7 @@
  * Same contract as python/khmer_system_pay.py and Kai- bot.
  */
 
+import { publicBaseUrl as _publicBaseUrl } from "./credentials.js";
 const BASE_URL = (process.env.KHMER_SYSTEM_URL || "https://khmer-system.com").replace(/\/$/, "");
 const CREATE_URL = process.env.ABA_CREATE_URL || `${BASE_URL}/aba-api/generate-qr`;
 const CHECK_URL = process.env.ABA_CHECK_URL || `${BASE_URL}/aba-api/check-payment`;
@@ -29,7 +30,7 @@ export function isPaymentReady() {
   return Boolean(apiKey() && merchantId());
 }
 export function publicBaseUrl() {
-  return String(process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
+  return _publicBaseUrl();
 }
 
 function makeUsername(raw) {

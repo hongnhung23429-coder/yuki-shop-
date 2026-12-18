@@ -6,7 +6,7 @@
  * ENV: KQP_API_KEY (required), KQP_RAIL=aba|bakong (default aba), KQP_BASE_URL, KQP_WEBHOOK_SECRET (optional)
  */
 import crypto from "crypto";
-import { cred } from "./credentials.js";
+import { cred, publicBaseUrl } from "./credentials.js";
 
 const DEFAULT_BASE = "https://khqrpay.site";
 const clean = (v) => String(v || "").replace(/[\s\u200b\ufeff]+/g, "").replace(/^["'`]+|["'`]+$/g, "");
@@ -42,7 +42,7 @@ export async function createPayment(amount, orderId, description = "", opts = {}
   const amt = Math.round(Number(amount) * 100) / 100;
   if (!(amt > 0)) return { success: false, error: "invalid_amount" };
   const path = rail() === "bakong" ? "/api/v1/bakong/create" : "/api/v1/aba/create";
-  const base = clean(process.env.PUBLIC_BASE_URL || process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
+  const base = publicBaseUrl();
   const body = { amount: amt };
   if (base) body.webhook = `${base}/api/webhook/khqrpay`;
   const headers = { Authorization: `Bearer ${key}`, Accept: "application/json", "Content-Type": "application/json", "Idempotency-Key": `yuki-${String(orderId)}`.slice(0, 64), "User-Agent": "YukiStore-KQP/1.0" };
