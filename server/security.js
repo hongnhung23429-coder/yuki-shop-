@@ -120,6 +120,8 @@ export function rateLimit(key, { limit = 60, windowMs = 60_000 } = {}) {
 }
 
 
+const esc = (v) => String(v).replace(/[&<>"\'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 /** Friendly block/rate-limit response: HTML page for browsers on page routes, JSON for API calls. */
 export function sendBlocked(req, res, error, retryAfter) {
   const wantsHtml = !String(req.path || "").startsWith("/api/") && String(req.headers?.accept || "").includes("text/html");
@@ -129,27 +131,27 @@ export function sendBlocked(req, res, error, retryAfter) {
   res.setHeader("Cache-Control", "no-store");
   return res.status(429).type("html").send(`<!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${locked ? "Access blocked" : "Too many requests"}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Koulen&family=Noto+Sans+Khmer:wght@500;700&display=swap" rel="stylesheet">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:Koulen,"Noto Sans Khmer",system-ui,sans-serif;letter-spacing:.2px;font-synthesis:none;color:#e8f1ff;background:radial-gradient(900px 500px at 50% -10%,${locked ? "rgba(220,38,38,.28)" : "rgba(245,158,11,.25)"},transparent 60%),linear-gradient(160deg,#0b1f5c,#060d2b)}
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:Koulen,"Noto Sans Khmer",system-ui,sans-serif;letter-spacing:.2px;font-synthesis:none;color:#ecfdf5;background:radial-gradient(900px 500px at 50% -10%,${locked ? "rgba(220,38,38,.28)" : "rgba(245,158,11,.25)"},transparent 60%),linear-gradient(160deg,#064e3b,#022c22)}
 .c{max-width:440px;width:100%;background:rgba(255,255,255,.06);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:34px 26px 26px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.5)}
 .i{position:relative;width:76px;height:76px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:${locked ? "linear-gradient(135deg,#ef4444,#b91c1c)" : "linear-gradient(135deg,#fbbf24,#d97706)"};box-shadow:0 10px 30px ${locked ? "rgba(220,38,38,.5)" : "rgba(245,158,11,.5)"}}
 .i::after{content:"";position:absolute;inset:0;border-radius:50%;animation:p 2.2s infinite;box-shadow:0 0 0 0 ${locked ? "rgba(239,68,68,.55)" : "rgba(251,191,36,.55)"}}
 @keyframes p{70%{box-shadow:0 0 0 18px transparent}100%{box-shadow:0 0 0 0 transparent}}
-h1{font-family:Koulen,"Noto Sans Khmer",sans-serif;font-size:24px;line-height:1.5;margin:0 0 6px;font-weight:400;letter-spacing:.4px}p{margin:6px 0;color:#c7d6f5;font-size:14px;line-height:1.8}
-.en{color:#93a9d8!important;font-size:13px!important}
+h1{font-family:Koulen,"Noto Sans Khmer",sans-serif;font-size:24px;line-height:1.5;margin:0 0 6px;font-weight:400;letter-spacing:.4px}p{margin:6px 0;color:#bbf7d0;font-size:14px;line-height:1.8}
+.en{color:#86efac!important;font-size:13px!important}
 .box{margin:20px 0 6px;padding:16px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1)}
 .t{font-size:34px;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:.5px}
-.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#2563eb);transition:width 1s linear}
-.l{font-size:12px;color:#93a9d8;margin-top:8px}
-.btn{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:11px 20px;border-radius:999px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:14px}
-.btn:hover{background:#1d4ed8}.sm{margin-top:14px;font-size:12px;color:#93a9d8}
-a{color:#7cc4ff}@media(prefers-reduced-motion:reduce){.i::after{animation:none}}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#059669);transition:width 1s linear}
+.l{font-size:12px;color:#86efac;margin-top:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:11px 20px;border-radius:999px;background:#059669;color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.btn:hover{background:#047857}.sm{margin-top:14px;font-size:12px;color:#86efac}
+a{color:#6ee7b7}@media(prefers-reduced-motion:reduce){.i::after{animation:none}}
 </style></head><body><div class="c">
 <div class="i"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/></svg></div>
 <h1>${locked ? "ការចូលប្រើត្រូវបានរារាំងបណ្តោះអាសន្ន" : "សំណើច្រើនពេក"}</h1>
 <p>${locked ? "ប្រព័ន្ធសុវត្ថិភាពរកឃើញសកម្មភាពមិនធម្មតាពីបណ្តាញរបស់អ្នក។" : "សូមរង់ចាំបន្តិច រួចព្យាយាមម្តងទៀត។"}</p>
 <p class="en">${locked ? "Access temporarily blocked due to unusual traffic." : "Too many requests. Please wait a moment."}</p>
 <div class="box"><div class="t" id="t"></div><div class="bar"><i id="b"></i></div><div class="l" id="m">Retry in</div></div>
-<a class="btn" href="https://t.me/kairozen_support" rel="noopener">ទាក់ទងជំនួយ · Support</a><p class="sm">បើអ្នកជាអតិថិជនពិតប្រាកដ សូមទាក់ទងជំនួយ</p></div>
+<a class="btn" href="${esc(process.env.SUPPORT_TELEGRAM_URL || "https://t.me/smos_sne1")}" rel="noopener">ទាក់ទងជំនួយ · Support</a><p class="sm">បើអ្នកជាអតិថិជនពិតប្រាកដ សូមទាក់ទងជំនួយ</p></div>
 <script>(function(){var s=${secs},S0=${secs},e=document.getElementById("t"),bar=document.getElementById("b");function f(n){var h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=n%60;return(h?h+"h ":"")+(h||m?m+"m ":"")+x+"s"}
 function tick(){if(s<=0){e.textContent="✓";bar.style.width="0";document.getElementById("m").innerHTML='<a href="/">Reload</a>';return}e.textContent=f(s);bar.style.width=(100*s/S0)+"%";s--;setTimeout(tick,1000)}tick()})();</script></body></html>`);
 }
@@ -223,7 +225,7 @@ export function globalApiShield(opts = {}) {
       const until = ipLocks.get(ip) || now() + 60_000;
       const retryAfter = Math.max(1, Math.ceil((until - now()) / 1000));
       res.setHeader("Retry-After", String(retryAfter));
-      return res.status(429).json({ error: "ip_locked", retryAfter });
+      return sendBlocked(req, res, "ip_locked", retryAfter);
     }
     const r1 = rateLimit(`global:${ip}`, { limit: perMin, windowMs: 60_000 });
     if (!r1.ok) {
@@ -282,7 +284,7 @@ export function concurrencyGuard({ max = 30 } = {}) {
       const until = ipLocks.get(ip) || now() + 60_000;
       const retryAfter = Math.max(1, Math.ceil((until - now()) / 1000));
       res.setHeader("Retry-After", String(retryAfter));
-      return res.status(429).json({ error: "ip_locked", retryAfter });
+      return sendBlocked(req, res, "ip_locked", retryAfter);
     }
     const n = (inFlight.get(ip) || 0) + 1;
     if (n > maxN) {
@@ -335,7 +337,7 @@ export function siteShield(opts = {}) {
       const until = ipLocks.get(ip) || now() + 60_000;
       const retryAfter = Math.max(1, Math.ceil((until - now()) / 1000));
       res.setHeader("Retry-After", String(retryAfter));
-      return res.status(429).json({ error: "ip_locked", retryAfter });
+      return sendBlocked(req, res, "ip_locked", retryAfter);
     }
     const r1 = rateLimit(`site:${ip}`, { limit: perMin, windowMs: 60_000 });
     if (!r1.ok) {
@@ -482,7 +484,7 @@ export function softBotGate(req, res, next) {
     const until = ipLocks.get(ip) || now() + 60_000;
     const retryAfter = Math.max(1, Math.ceil((until - now()) / 1000));
     res.setHeader("Retry-After", String(retryAfter));
-    return res.status(429).json({ error: "ip_locked", retryAfter });
+    return sendBlocked(req, res, "ip_locked", retryAfter);
   }
 
   if (isProbePath(rawUrl) || isProbePath(pathOnly)) {
