@@ -1800,10 +1800,11 @@ app.post("/api/wallet/topup", limit("checkout", { limit: 8, windowMs: 60_000 }),
       updateOrder(id, { status: "failed", note: lastErr || "qr_failed" });
       return res.status(502).json({ error: "qr_failed", detail: lastErr || "qr_failed" });
     }
-    const QR_EXPIRE_SEC = Math.max(3600, Number(process.env.QR_EXPIRE_SEC || 3600) || 3600);
-    const minExp = Date.now() + QR_EXPIRE_SEC * 1000;
+    // QR lifetime: 10 minutes (override with QR_EXPIRE_SEC). An earlier provider expiry is honoured.
+    const QR_EXPIRE_SEC = Math.max(60, Number(process.env.QR_EXPIRE_SEC || 600) || 600);
+    const maxExp = Date.now() + QR_EXPIRE_SEC * 1000;
     let expiresAt = qr.expiresAt;
-    if (!Number.isFinite(Date.parse(expiresAt)) || Date.parse(expiresAt) < minExp) expiresAt = new Date(minExp).toISOString();
+    if (!Number.isFinite(Date.parse(expiresAt)) || Date.parse(expiresAt) > maxExp || Date.parse(expiresAt) < Date.now()) expiresAt = new Date(maxExp).toISOString();
     const updated = updateOrder(id, {
       transactionId: qr.transactionId,
       payCurrency: qr.currency || "USD",
@@ -2187,18 +2188,13 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
       gateway: usedGateway || "",
     });
   }
-  // QR lifetime: default / minimum 1 hour (3600s). Provider may return shorter —
-  // we still expose at least 1h to the client countdown; actual bank QR may vary.
-  const QR_EXPIRE_SEC = Math.max(3600, Number(process.env.QR_EXPIRE_SEC || 3600) || 3600);
-  const minExpiryMs = Date.now() + QR_EXPIRE_SEC * 1000;
-  let expiresAt =
-    qr.expires_at ||
-    qr.expire_at ||
-    qr.expired_at ||
-    new Date(minExpiryMs).toISOString();
+  // QR lifetime: 10 minutes (override with QR_EXPIRE_SEC). An earlier provider expiry is honoured.
+  const QR_EXPIRE_SEC = Math.max(60, Number(process.env.QR_EXPIRE_SEC || 600) || 600);
+  const maxExpiryMs = Date.now() + QR_EXPIRE_SEC * 1000;
+  let expiresAt = qr.expires_at || qr.expire_at || qr.expired_at || new Date(maxExpiryMs).toISOString();
   const expMs = Date.parse(expiresAt);
-  if (!Number.isFinite(expMs) || expMs < minExpiryMs) {
-    expiresAt = new Date(minExpiryMs).toISOString();
+  if (!Number.isFinite(expMs) || expMs > maxExpiryMs || expMs < Date.now()) {
+    expiresAt = new Date(maxExpiryMs).toISOString();
   }
   const openAba = qr.open_aba_url || "";
   const keySrc = "env";
