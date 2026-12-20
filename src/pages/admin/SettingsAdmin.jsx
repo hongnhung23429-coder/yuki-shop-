@@ -621,12 +621,12 @@ export default function SettingsAdmin() {
             ],
           },
           {
-            id: "kairozen",
-            title: "Kairozen Store (kairozenstore.site)",
+            id: "topupfox",
+            title: "TopupFox",
             fields: [
-              { key: "kairozenBaseUrl", label: "URL Kairozen Store", secret: false, ph: "https://kairozen-store-nocb.onrender.com" },
-              { key: "kairozenUid", label: "UID (លេខ)", secret: false, ph: "12345" },
-              { key: "kairozenApiKey", label: "API Key", secret: true, ph: "" },
+              { key: "foxUid", label: "UID", secret: false, ph: "Reseller UID" },
+              { key: "foxApiKey", label: "API Key", secret: true, ph: "" },
+              { key: "foxApiSecret", label: "API Secret", secret: true, ph: "" },
             ],
             testable: true,
           },
@@ -801,8 +801,8 @@ export default function SettingsAdmin() {
               },
               {
                 id: "fox",
-                title: "Kairozen Store",
-                desc: "Env: KAIROZEN_UID + KAIROZEN_API_KEY · kairozenstore.site",
+                title: "TopupFox",
+                desc: "Env: FOX_TOPUP_UID + API_KEY + API_SECRET",
               },
               {
                 id: "anajak",
