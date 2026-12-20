@@ -207,7 +207,7 @@
             ? "The game top-up service is not configured. Please contact support."
             : "The payment gateway is not configured. Please contact support.";
         } else if (code === "qr_failed") {
-          S.err = "Could not create the payment QR. Please try again or contact support.";
+          S.err = "Could not create the payment QR. Please try again or contact support." + (d.detail && d.detail !== "qr_failed" ? " [" + String(d.detail).replace(/[<>]/g, "").slice(0, 110) + "]" : "");
         } else {
           S.err = ERR[code] || ({
             csrf: "Your session expired. Refresh the page and try again.",
