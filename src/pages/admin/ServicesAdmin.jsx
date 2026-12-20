@@ -1021,21 +1021,23 @@ function AnajakKeyForm({ onSaved }) {
 
 /** Kairozen Store API credentials — filled right here in Services (also visible under Settings -> Supplier API). */
 function KairozenApiCard({ onSaved }) {
-  const [f, setF] = useState({ kairozenBaseUrl: "", kairozenUid: "", kairozenApiKey: "" });
+  const [f, setF] = useState({ kairozenBaseUrl: "", kairozenUid: "", kairozenApiKey: "", foxBackend: "kairozen", foxUid: "", foxApiKey: "", foxApiSecret: "" });
   const [st, setSt] = useState(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
   function loadStatus() {
-    api("/api/admin/suppliers/status").then((r) => setSt(r?.kairozen || null)).catch(() => {});
+    api("/api/admin/suppliers/status").then((r) => setSt(r || null)).catch(() => {});
   }
 
   useEffect(() => {
     api("/api/admin/settings")
-      .then((x) => setF({ kairozenBaseUrl: x.kairozenBaseUrl || "", kairozenUid: x.kairozenUid || "", kairozenApiKey: x.kairozenApiKey || "" }))
+      .then((x) => setF({ kairozenBaseUrl: x.kairozenBaseUrl || "", kairozenUid: x.kairozenUid || "", kairozenApiKey: x.kairozenApiKey || "", foxBackend: x.foxBackend === "topupfox" ? "topupfox" : "kairozen", foxUid: x.foxUid || "", foxApiKey: x.foxApiKey || "", foxApiSecret: x.foxApiSecret || "" }))
       .catch(() => {});
     loadStatus();
   }, []);
+
+  const isBot = f.foxBackend === "topupfox";
 
   async function save() {
     setBusy(true);
@@ -1045,7 +1047,7 @@ function KairozenApiCard({ onSaved }) {
       loadStatus();
       let line = "✅ រក្សាទុករួច";
       try {
-        const t = await api("/api/admin/suppliers/test", { method: "POST", body: JSON.stringify({ id: "kairozen" }) });
+        const t = await api("/api/admin/suppliers/test", { method: "POST", body: JSON.stringify({ id: isBot ? "topupfox" : "kairozen" }) });
         line = t.ok ? `✅ ភ្ជាប់បាន${t.balance != null ? ` · សមតុល្យ ${t.balance}` : ""}` : `⚠️ រក្សាទុករួច តែ Test បរាជ័យ: ${t.error || "error"}`;
       } catch {
         line = "⚠️ រក្សាទុករួច តែ Test ហៅមិនបាន";
@@ -1059,23 +1061,49 @@ function KairozenApiCard({ onSaved }) {
     }
   }
 
-  const ok = !!st?.configured;
+  const ok = !!(isBot ? st?.topupfox?.configured : st?.kairozen?.configured);
+  const kz = st?.kairozen || null;
   return (
     <section className="ad-card kz-card">
       <div className="kz-head">
         <span className="kz-ico" aria-hidden="true">🔗</span>
         <div className="kz-title">
-          <h2>ភ្ជាប់ API Kairozen Store</h2>
-          <p>បំពេញ 3 ប្រអប់ខាងក្រោម រួចចុច «រក្សាទុក + Test»</p>
+          <h2>ភ្ជាប់ API ហ្គេម (Fox)</h2>
+          <p>ជ្រើសប្រភពទិន្នន័យ បំពេញប្រអប់ រួចចុច «រក្សាទុក + Test»</p>
         </div>
         <span className={"kz-badge " + (ok ? "ok" : "warn")}>{ok ? "● ភ្ជាប់រួច" : "● មិនទាន់ដាក់"}</span>
       </div>
 
       <div className="kz-grid">
-        <label className="kz-field kz-wide">
+        <div className="kz-field kz-wide">
+          <span>ប្រភពទិន្នន័យ</span>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" className="kz-btn" style={{ opacity: isBot ? 0.55 : 1 }} onClick={() => setF({ ...f, foxBackend: "kairozen" })}>Kairozen Store</button>
+            <button type="button" className="kz-btn" style={{ opacity: isBot ? 1 : 0.55 }} onClick={() => setF({ ...f, foxBackend: "topupfox" })}>TopupFox</button>
+          </div>
+          <small>កំពុងប្រើ: <b>{isBot ? "TopupFox" : "Kairozen Store"}</b> — ប្តូរហើយចុច «រក្សាទុក + Test»</small>
+        </div>
+        {isBot ? (
+          <>
+            <label className="kz-field">
+              <span>UID</span>
+              <input value={f.foxUid} onChange={(e) => setF({ ...f, foxUid: e.target.value })} placeholder="Reseller UID" autoComplete="off" />
+            </label>
+            <label className="kz-field">
+              <span>API Key</span>
+              <input type="password" value={f.foxApiKey === "••••••••" ? "" : f.foxApiKey} onChange={(e) => setF({ ...f, foxApiKey: e.target.value })} placeholder={f.foxApiKey ? "•••••••• (ទុកទទេ = រក្សា key ចាស់)" : "ដាក់ API Key"} autoComplete="new-password" />
+            </label>
+            <label className="kz-field kz-wide">
+              <span>API Secret</span>
+              <input type="password" value={f.foxApiSecret === "••••••••" ? "" : f.foxApiSecret} onChange={(e) => setF({ ...f, foxApiSecret: e.target.value })} placeholder={f.foxApiSecret ? "•••••••• (ទុកទទេ = រក្សា secret ចាស់)" : "ដាក់ API Secret"} autoComplete="new-password" />
+            </label>
+          </>
+        ) : (
+          <>
+            <label className="kz-field kz-wide">
           <span>URL Kairozen Store</span>
           <input value={f.kairozenBaseUrl} onChange={(e) => setF({ ...f, kairozenBaseUrl: e.target.value })} placeholder="https://kairozen-store-nocb.onrender.com" autoComplete="off" />
-          <small>បច្ចុប្បន្ន: <code>{st?.baseUrl || "…"}</code> (ប្រព័ន្ធបន្ថែម /v1 ឲ្យស្វ័យប្រវត្តិ)</small>
+          <small>បច្ចុប្បន្ន: <code>{kz?.baseUrl || "…"}</code> (ប្រព័ន្ធបន្ថែម /v1 ឲ្យស្វ័យប្រវត្តិ)</small>
         </label>
         <label className="kz-field">
           <span>UID</span>
@@ -1091,6 +1119,8 @@ function KairozenApiCard({ onSaved }) {
             autoComplete="new-password"
           />
         </label>
+          </>
+        )}
       </div>
 
       <div className="kz-foot">
@@ -1099,7 +1129,7 @@ function KairozenApiCard({ onSaved }) {
         </button>
         {msg ? <span className="kz-msg">{msg}</span> : null}
       </div>
-      <p className="kz-note">ENV (KAIROZEN_*) នៅលើ host មានអាទិភាពជាងតម្លៃទីនេះ។</p>
+      <p className="kz-note">ENV (KAIROZEN_* / FOX_TOPUP_*) នៅលើ host មានអាទិភាពជាងតម្លៃទីនេះ។ កុំផ្ញើ key ក្នុង chat។</p>
     </section>
   );
 }

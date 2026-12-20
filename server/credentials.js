@@ -69,5 +69,5 @@ export function normalizeApiBase(v) {
 }
 
 /** Settings keys managed from the admin "Supplier API" card (secret = masked in API responses/backups). */
-export const SUPPLIER_SECRET_FIELDS = ["rielpayApiKey", "rielpayWebhookSecret", "kairozenApiKey", "khmerTopupApiKey", "bay2gameApiKey"];
-export const SUPPLIER_PLAIN_FIELDS = ["kairozenUid", "kairozenBaseUrl", "siteDomain"];
+export const SUPPLIER_SECRET_FIELDS = ["rielpayApiKey", "rielpayWebhookSecret", "kairozenApiKey", "foxApiKey", "foxApiSecret", "khmerTopupApiKey", "bay2gameApiKey"];
+export const SUPPLIER_PLAIN_FIELDS = ["kairozenUid", "kairozenBaseUrl", "foxUid", "foxBackend", "siteDomain"];

@@ -3190,6 +3190,14 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
     patch.kairozenUid = String(patch.kairozenUid || "").replace(/\D/g, "").slice(0, 20);
     supplierChanged = true;
   }
+  if ("foxUid" in patch) {
+    patch.foxUid = String(patch.foxUid || "").replace(/[^\w.-]/g, "").slice(0, 40);
+    supplierChanged = true;
+  }
+  if ("foxBackend" in patch) {
+    patch.foxBackend = /^topup-?fox$/i.test(String(patch.foxBackend || "")) ? "topupfox" : "kairozen";
+    supplierChanged = true;
+  }
   if ("kairozenBaseUrl" in patch) {
     const raw = String(patch.kairozenBaseUrl || "").trim();
     patch.kairozenBaseUrl = raw ? normalizeApiBase(raw) : "";
@@ -3249,7 +3257,9 @@ app.get("/api/admin/suppliers/status", adminAuth, (_req, res) => {
   const row = (envNames, key) => { const source = credSource(envNames, key); return { configured: source !== "none", source }; };
   res.json({
     rielpay: { ...row(["RIELPAY_API_KEY"], "rielpayApiKey"), webhookSecret: row(["RIELPAY_WEBHOOK_SECRET"], "rielpayWebhookSecret").configured },
-    kairozen: { configured: foxTopup.isFoxReady(), baseUrl: foxTopup.kairozenBaseUrl(), uid: row(["KAIROZEN_UID"], "kairozenUid").source, apiKey: row(["KAIROZEN_API_KEY"], "kairozenApiKey").source },
+    topupfox: { configured: foxTopup.topupFoxReady(), uid: row(["FOX_TOPUP_UID", "FOX_UID"], "foxUid").source, apiKey: row(["FOX_TOPUP_API_KEY", "FOX_API_KEY"], "foxApiKey").source, apiSecret: row(["FOX_TOPUP_API_SECRET", "FOX_API_SECRET"], "foxApiSecret").source },
+    foxBackend: foxTopup.foxBackend(),
+    kairozen: { configured: foxTopup.kairozenReady(), baseUrl: foxTopup.kairozenBaseUrl(), uid: row(["KAIROZEN_UID"], "kairozenUid").source, apiKey: row(["KAIROZEN_API_KEY"], "kairozenApiKey").source },
     khmer: row(["KHMER_TOPUP_API_KEY"], "khmerTopupApiKey"),
     bay2game: row(["BAY2GAME_API_KEY"], "bay2gameApiKey"),
     anajak: row(["ANAJAK_API_KEY", "ANAJAK_KEY"], "anajakApiKey"),
@@ -3336,7 +3346,7 @@ app.post("/api/admin/site/check", adminAuth, async (req, res) => {
 /** Check a supplier key by reading the account balance (read-only, no order is placed). */
 app.post("/api/admin/suppliers/test", adminAuth, async (req, res) => {
   const id = String(req.body?.id || "");
-  const fns = { kairozen: () => foxTopup.getBalance(), khmer: () => khmerTopup.getBalance(), bay2game: () => bay2game.getBalance() };
+  const fns = { kairozen: () => foxTopup.kairozenGetBalance(), topupfox: () => foxTopup.topupFoxGetBalance(), khmer: () => khmerTopup.getBalance(), bay2game: () => bay2game.getBalance() };
   if (!fns[id]) return res.status(400).json({ ok: false, error: "unknown supplier" });
   try {
     const b = await fns[id]();
