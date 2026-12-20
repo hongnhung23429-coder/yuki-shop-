@@ -16,16 +16,19 @@ import { cred } from "./credentials.js";
 
 const BASE = (process.env.FOX_TOPUP_URL || "https://api.topupfoxbot.com/v1").replace(/\/$/, "");
 
+// Pasted values often carry spaces, newlines or quotes — any of them changes the AES key / signature.
+const tidy = (v) => String(v == null ? "" : v).replace(/[\r\n\t]/g, "").trim().replace(/^["'`]+|["'`]+$/g, "").trim();
+
 function creds() {
-  const raw = cred(["FOX_TOPUP_API_KEY", "FOX_API_KEY"], "foxApiKey");
+  const raw = tidy(cred(["FOX_TOPUP_API_KEY", "FOX_API_KEY"], "foxApiKey"));
   const parts = raw.split(":").map((x) => x.trim()).filter(Boolean);
   let u = "", k = raw, sec = "";
   if (parts.length === 2) [u, k] = parts;
   else if (parts.length >= 3) [u, k, sec] = parts;
   return {
-    uid: cred(["FOX_TOPUP_UID", "FOX_UID"], "foxUid") || u,
+    uid: tidy(cred(["FOX_TOPUP_UID", "FOX_UID"], "foxUid")) || u,
     key: k,
-    secret: cred(["FOX_TOPUP_API_SECRET", "FOX_API_SECRET"], "foxApiSecret") || sec,
+    secret: tidy(cred(["FOX_TOPUP_API_SECRET", "FOX_API_SECRET"], "foxApiSecret")) || sec,
   };
 }
 const uid = () => creds().uid;
@@ -126,7 +129,11 @@ async function apiGet(path, { signed = false } = {}) {
   }
   if (!r.ok) {
     const msg = data?.error?.message || data?.message || data?.detail || data?.error || `HTTP ${r.status}`;
-    const err = new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
+    let text = typeof msg === "string" ? msg : JSON.stringify(msg);
+    if (/invalid encrypted/i.test(text)) {
+      text += " — TopupFox could not decrypt our request: API Secret (or API Key / UID) is wrong or from a different reseller account. Re-enter all three in Admin → Services, and check ENV FOX_TOPUP_* is not overriding them.";
+    }
+    const err = new Error(text);
     err.status = r.status;
     err.code = data?.error?.code || data?.code || `HTTP_${r.status}`;
     err.data = data;
@@ -172,7 +179,11 @@ async function apiPost(path, body = {}, { signed = false } = {}) {
   }
   if (!r.ok) {
     const msg = data?.error?.message || data?.message || data?.detail || data?.error || `HTTP ${r.status}`;
-    const err = new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
+    let text = typeof msg === "string" ? msg : JSON.stringify(msg);
+    if (/invalid encrypted/i.test(text)) {
+      text += " — TopupFox could not decrypt our request: API Secret (or API Key / UID) is wrong or from a different reseller account. Re-enter all three in Admin → Services, and check ENV FOX_TOPUP_* is not overriding them.";
+    }
+    const err = new Error(text);
     err.status = r.status;
     err.code = data?.error?.code || data?.code || `HTTP_${r.status}`;
     err.data = data;
