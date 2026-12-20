@@ -27,7 +27,25 @@
 
   function packsHtml() {
     var groups = {}, order = [];
-    (S.game.packs || []).forEach(function (p) { var k = p.category || "Packages"; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(p); });
+    // Sections like "Passes & Membership / Special Package / Double Diamonds / Diamonds": a supplier category is kept when it is
+    // specific; generic or missing ones ("Packages", "Diamond"...) are sorted by what the package name says.
+    var GENERIC = /^(|packages?|diamonds?|default|other|others|general|all)$/i;
+    function smartCat(p) {
+      var raw = String(p.category || "").trim();
+      if (raw && !GENERIC.test(raw)) return raw;
+      var n = String(p.name || "").toLowerCase();
+      if (/(first\s*re-?charge|double|\b\d+\s*[x×]\s*2\b|[x×]\s*2\s*dia)/i.test(n) || /^\s*\d+\s*[x×]\s*2/i.test(n)) return "Double Diamonds";
+      if (/\+/.test(n) && /(weekly|monthly|pass|elite|epic|twilight|member)/i.test(n)) return "Special Package";
+      if (/(weekly|monthly|pass|membership|elite|epic|twilight|subscription|member)/i.test(n)) return "Passes & Membership";
+      if (/(dia|diamond|\bUC\b|\bcp\b|coin|gem|credit|robux|star|token)/i.test(n) || /^\s*\d/.test(n)) return "Diamonds";
+      return raw || "Packages";
+    }
+    var RANK = { "passes & membership": 1, "special package": 2, "double diamonds": 3, "diamonds": 4 };
+    (S.game.packs || []).forEach(function (p) { var k = smartCat(p); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(p); });
+    order = order.map(function (k, i) { return [k, i]; }).sort(function (a, b) {
+      var ra = RANK[String(a[0]).toLowerCase()] || 0, rb = RANK[String(b[0]).toLowerCase()] || 0;
+      return ra && rb ? ra - rb : ra ? -1 : rb ? 1 : a[1] - b[1];
+    }).map(function (x) { return x[0]; });
     return order.map(function (k) {
       return '<div class="cat-bar"><h3>' + E(String(k).toUpperCase()) + '</h3><span class="dash"></span><span class="cnt">' + groups[k].length + '</span></div><div class="pkg-grid">' +
         groups[k].map(function (p, i) {
