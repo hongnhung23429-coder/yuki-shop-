@@ -53,7 +53,7 @@ import * as tiktokLookup from "./tiktokLookup.js";
 import * as catalog from "./catalog.js";
 import dnsp from "node:dns/promises";
 import net from "node:net";
-import { credSource, SUPPLIER_SECRET_FIELDS, SUPPLIER_PLAIN_FIELDS, publicBaseUrl, normalizeSiteUrl } from "./credentials.js";
+import { cred, credSource, SUPPLIER_SECRET_FIELDS, SUPPLIER_PLAIN_FIELDS, publicBaseUrl, normalizeSiteUrl } from "./credentials.js";
 import { isGiftCodeProduct, localCatalog, DEFAULT_LOCAL_PRODUCTS, cleanBanners, isHiddenLocal } from "./localProducts.js";
 import {
   clientIp,
@@ -3395,6 +3395,25 @@ app.post("/api/admin/suppliers/test", adminAuth, async (req, res) => {
     console.warn(`[suppliers] test ${id} failed:`, e?.code || "", String(e?.message || e).slice(0, 160));
     res.json({ ok: false, error: String(e?.message || "failed").slice(0, 160) });
   }
+});
+
+// TopupFox credential check (no secret values returned): where each value comes from, its length/shape, and
+// the result of one encrypted call (ID lookup) and one signed+encrypted call that cannot create an order.
+app.get("/api/admin/fox-debug", adminAuth, async (_req, res) => {
+  const src = (names, key) => credSource(names, key);
+  const shape = (v) => ({ length: String(v || "").length, hasColon: String(v || "").includes(":"), allBullets: /^[•*]+$/.test(String(v || "")) });
+  const out = {
+    ready: foxTopup.isFoxReady(),
+    uid: { source: src(["FOX_TOPUP_UID", "FOX_UID"], "foxUid"), ...shape(cred(["FOX_TOPUP_UID", "FOX_UID"], "foxUid")) },
+    apiKey: { source: src(["FOX_TOPUP_API_KEY", "FOX_API_KEY"], "foxApiKey"), ...shape(cred(["FOX_TOPUP_API_KEY", "FOX_API_KEY"], "foxApiKey")) },
+    apiSecret: { source: src(["FOX_TOPUP_API_SECRET", "FOX_API_SECRET"], "foxApiSecret"), ...shape(cred(["FOX_TOPUP_API_SECRET", "FOX_API_SECRET"], "foxApiSecret")) },
+  };
+  const tryCall = async (fn) => { try { await fn(); return "ok"; } catch (e) { return String(e && e.message || e).slice(0, 300); } };
+  if (out.ready) {
+    out.balance = await tryCall(() => foxTopup.getBalance());
+    out.signedGet = await tryCall(() => foxTopup.listOrders());
+  }
+  res.json(out);
 });
 
 // Telegram login check: which bot + which origin the login popup will use. BotFather /setdomain must be exactly this host, on exactly this bot.
