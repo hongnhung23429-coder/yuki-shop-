@@ -3348,6 +3348,23 @@ app.post("/api/admin/suppliers/test", adminAuth, async (req, res) => {
   }
 });
 
+// Telegram login check: which bot + which origin the login popup will use. BotFather /setdomain must be exactly this host, on exactly this bot.
+app.get("/api/admin/tg-login-debug", adminAuth, async (req, res) => {
+  const botId = await resolveTelegramBotId().catch(() => "");
+  let host = String(req.headers["x-forwarded-host"] || req.get("host") || "").split(",")[0].trim();
+  try { const pu = publicBaseUrl(); if (pu) host = new URL(pu).host; } catch {}
+  res.json({
+    botUsername: tg.botUsername ? tg.botUsername() : "",
+    botId,
+    originSentToTelegram: "https://" + host,
+    setDomainInBotFatherMustBe: host,
+    requestHost: req.get("host"),
+    publicBaseUrl: (() => { try { return publicBaseUrl(); } catch { return ""; } })(),
+    loginReady: !!tg.isLoginReady?.(),
+    hint: "In @BotFather: /setdomain -> choose bot @" + (tg.botUsername ? tg.botUsername() : "?") + " -> send exactly: " + host,
+  });
+});
+
 app.get("/api/admin/payment-test", adminAuth, async (_req, res) => {
   res.json({ note: "ABA PayWay", payment: await rielPay.diagnose() });
 });
