@@ -360,7 +360,7 @@ export async function findGame(gameId) {
   const local = localCatalog().find((g) => g.id === id);
   // Prefer open source
   if (local && local.open !== false) return local;
-  const fromKt = (await storefront()).find((g) => String(g.id) === id);
+  const fromKt = (await storefront().catch(() => [])).find((g) => String(g.id) === id);
   if (fromKt && fromKt.open !== false) {
     // keep local deliveryType / requireUsername when local exists
     if (local) {
