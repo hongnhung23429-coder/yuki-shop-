@@ -53,7 +53,7 @@ import * as tiktokLookup from "./tiktokLookup.js";
 import * as catalog from "./catalog.js";
 import dnsp from "node:dns/promises";
 import net from "node:net";
-import { credSource, SUPPLIER_SECRET_FIELDS, SUPPLIER_PLAIN_FIELDS, publicBaseUrl, normalizeSiteUrl, normalizeApiBase } from "./credentials.js";
+import { credSource, SUPPLIER_SECRET_FIELDS, SUPPLIER_PLAIN_FIELDS, publicBaseUrl, normalizeSiteUrl } from "./credentials.js";
 import { isGiftCodeProduct, localCatalog, DEFAULT_LOCAL_PRODUCTS, cleanBanners, isHiddenLocal } from "./localProducts.js";
 import {
   clientIp,
@@ -3102,6 +3102,10 @@ app.get("/api/admin/rielpay-test", adminAuth, async (_req, res) => {
 
 app.get("/api/admin/settings", adminAuth, (_req, res) => {
   const out = maskSettings(getSettings() || {});
+  delete out.kairozenBaseUrl;
+  delete out.kairozenUid;
+  delete out.kairozenApiKey;
+  delete out.foxBackend;
   out._paymentLabel = "ABA PayWay";
   out._rielpayEnvSet = !!(process.env.RIELPAY_API_KEY && String(process.env.RIELPAY_API_KEY).length >= 8);
   out._tgTokenEnvSet = !!(process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN);
@@ -3237,22 +3241,8 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
     patch[k] = raw === "__CLEAR__" ? "" : raw.replace(/[\s\u200b\ufeff]+/g, "").slice(0, 300);
     supplierChanged = true;
   }
-  if ("kairozenUid" in patch) {
-    patch.kairozenUid = String(patch.kairozenUid || "").replace(/\D/g, "").slice(0, 20);
-    supplierChanged = true;
-  }
   if ("foxUid" in patch) {
     patch.foxUid = String(patch.foxUid || "").replace(/[^\w.-]/g, "").slice(0, 40);
-    supplierChanged = true;
-  }
-  if ("foxBackend" in patch) {
-    patch.foxBackend = /^topup-?fox$/i.test(String(patch.foxBackend || "")) ? "topupfox" : "kairozen";
-    supplierChanged = true;
-  }
-  if ("kairozenBaseUrl" in patch) {
-    const raw = String(patch.kairozenBaseUrl || "").trim();
-    patch.kairozenBaseUrl = raw ? normalizeApiBase(raw) : "";
-    if (raw && !patch.kairozenBaseUrl) return res.status(400).json({ error: "Kairozen URL មិនត្រឹមត្រូវ (ត្រូវជា https://... ហើយមិនមែន IP ឯកជន)" });
     supplierChanged = true;
   }
   if ("siteDomain" in patch) {
@@ -3308,9 +3298,7 @@ app.get("/api/admin/suppliers/status", adminAuth, (_req, res) => {
   const row = (envNames, key) => { const source = credSource(envNames, key); return { configured: source !== "none", source }; };
   res.json({
     rielpay: { ...row(["RIELPAY_API_KEY"], "rielpayApiKey"), webhookSecret: row(["RIELPAY_WEBHOOK_SECRET"], "rielpayWebhookSecret").configured },
-    topupfox: { configured: foxTopup.topupFoxReady(), uid: row(["FOX_TOPUP_UID", "FOX_UID"], "foxUid").source, apiKey: row(["FOX_TOPUP_API_KEY", "FOX_API_KEY"], "foxApiKey").source, apiSecret: row(["FOX_TOPUP_API_SECRET", "FOX_API_SECRET"], "foxApiSecret").source },
-    foxBackend: foxTopup.foxBackend(),
-    kairozen: { configured: foxTopup.kairozenReady(), baseUrl: foxTopup.kairozenBaseUrl(), uid: row(["KAIROZEN_UID"], "kairozenUid").source, apiKey: row(["KAIROZEN_API_KEY"], "kairozenApiKey").source },
+    topupfox: { configured: foxTopup.isFoxReady(), uid: row(["FOX_TOPUP_UID", "FOX_UID"], "foxUid").source, apiKey: row(["FOX_TOPUP_API_KEY", "FOX_API_KEY"], "foxApiKey").source, apiSecret: row(["FOX_TOPUP_API_SECRET", "FOX_API_SECRET"], "foxApiSecret").source },
     khmer: row(["KHMER_TOPUP_API_KEY"], "khmerTopupApiKey"),
     bay2game: row(["BAY2GAME_API_KEY"], "bay2gameApiKey"),
     anajak: row(["ANAJAK_API_KEY", "ANAJAK_KEY"], "anajakApiKey"),
@@ -3397,7 +3385,7 @@ app.post("/api/admin/site/check", adminAuth, async (req, res) => {
 /** Check a supplier key by reading the account balance (read-only, no order is placed). */
 app.post("/api/admin/suppliers/test", adminAuth, async (req, res) => {
   const id = String(req.body?.id || "");
-  const fns = { kairozen: () => foxTopup.kairozenGetBalance(), topupfox: () => foxTopup.topupFoxGetBalance(), khmer: () => khmerTopup.getBalance(), bay2game: () => bay2game.getBalance() };
+  const fns = { topupfox: () => foxTopup.getBalance(), khmer: () => khmerTopup.getBalance(), bay2game: () => bay2game.getBalance() };
   if (!fns[id]) return res.status(400).json({ ok: false, error: "unknown supplier" });
   try {
     const b = await fns[id]();

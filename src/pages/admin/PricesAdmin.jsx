@@ -120,7 +120,7 @@ export default function PricesAdmin() {
 
   return (
     <div className="ad-page-prices">
-      <PageHead km="តាមដានតម្លៃ" en="Khmer TopUp & Kairozen Store cost watch — up / down">
+      <PageHead km="តាមដានតម្លៃ" en="Khmer TopUp & TopupFox cost watch — up / down">
         <div className="ad-row-btns">
           <button type="button" className="ad-btn soft" onClick={load} disabled={loading}>
             <AIcon name="refresh" size={15} /> ផ្ទុកឡើងវិញ
@@ -136,13 +136,13 @@ export default function PricesAdmin() {
           Khmer TopUp
         </button>
         <button type="button" role="tab" className={provider === "fox" ? "on" : ""} onClick={() => setProvider("fox")}>
-          Kairozen Store
+          TopupFox
         </button>
       </div>
 
       <p className="ad-px-lead">
         ប្រៀបធៀប <b>តម្លៃដើម (cost)</b> ពី{" "}
-        <b>{provider === "fox" ? "Kairozen Store" : "Khmer TopUp"}</b> នឹង snapshot មុន — ឃើញថ្លៃឡើង / ធ្លាក់
+        <b>{provider === "fox" ? "TopupFox" : "Khmer TopUp"}</b> នឹង snapshot មុន — ឃើញថ្លៃឡើង / ធ្លាក់
         (ប្រវត្តិដាច់ពីគ្នា)
       </p>
 
@@ -202,7 +202,7 @@ export default function PricesAdmin() {
 
       {loading ? (
         <div className="ad-loading">
-          <span className="ad-spin" /> {provider === "fox" ? "កំពុងទាញតម្លៃពី Kairozen Store…" : "កំពុងទាញតម្លៃពី Khmer TopUp…"}
+          <span className="ad-spin" /> {provider === "fox" ? "កំពុងទាញតម្លៃពី TopupFox…" : "កំពុងទាញតម្លៃពី Khmer TopUp…"}
         </div>
       ) : list.length === 0 ? (
         <div className="ad-px-empty">

@@ -338,6 +338,11 @@ export function warmFoxProducts() {
   }, TTL_MS).unref?.();
 }
 
+export function resetFoxCache() {
+  _cache = { at: 0, data: null };
+  _inflight = null;
+}
+
 export function normalizeGamesPayload(data) {
   const out = [];
   if (!data || typeof data !== "object") return out;

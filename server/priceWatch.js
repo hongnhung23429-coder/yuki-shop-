@@ -72,7 +72,7 @@ async function fetchKhmerGames() {
 
 async function fetchFoxGames() {
   if (!foxTopup.isFoxReady()) {
-    throw Object.assign(new Error("Kairozen Store not configured (KAIROZEN_UID + KAIROZEN_API_KEY)"), { code: "not_configured" });
+    throw Object.assign(new Error("TopupFox not configured (FOX_TOPUP_UID + API_KEY + API_SECRET)"), { code: "not_configured" });
   }
   const raw = await foxTopup.listGames();
   const games = foxTopup.normalizeGamesPayload(raw);
