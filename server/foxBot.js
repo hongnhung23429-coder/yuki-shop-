@@ -52,7 +52,10 @@ function enc(obj) {
   const plain = Buffer.from(JSON.stringify(obj));
   const ciphertext = Buffer.concat([cipher.update(plain), cipher.final()]);
   const tag = cipher.getAuthTag();
-  const data = Buffer.concat([nonce, ciphertext, tag]).toString("base64url");
+  // Official client (Python urlsafe_b64encode) sends "=" padding; a strict server decoder rejects unpadded input
+  // with "Invalid encrypted request body" whenever the payload length is not a multiple of 3.
+  const b64 = Buffer.concat([nonce, ciphertext, tag]).toString("base64url");
+  const data = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
   return { _enc: 1, token: key(), data };
 }
 
