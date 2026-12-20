@@ -31,10 +31,10 @@ services:
         sync: false
       - key: TELEGRAM_CHANNEL_ID
         sync: false
-      - key: KQP_API_KEY
+      - key: RIELPAY_API_KEY
         sync: false
-      - key: KQP_RAIL
-        value: aba
+      - key: RIELPAY_WEBHOOK_SECRET
+        sync: false
       - key: PUBLIC_BASE_URL
         sync: false
       - key: KAIROZEN_UID

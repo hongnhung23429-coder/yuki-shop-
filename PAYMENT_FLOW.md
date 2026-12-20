@@ -1,8 +1,8 @@
-# Yuki Store — KHQR flow (khqrpay.site)
+# Yuki Store — KHQR flow (RielPay)
 
-Customer picks pack → `POST /api/checkout` → `khqrpay.createPayment()` (`POST /api/v1/aba/create`, Bearer `KQP_API_KEY`)
-→ QR + payment id → page polls `GET /api/checkout/:id/status` → `khqrpay.checkPayment()` (`GET /api/v1/payment?id=`)
-→ paid (amount verified) → `fulfillTopup` → Kairozen Store `POST /v1/orders` (reference = order id) → delivered.
+Customer picks pack → `POST /api/checkout/create` → `rielPay.createPayment()` (`POST /v1/payments`, Bearer `RIELPAY_API_KEY`)
+→ QR + payment id → page polls `GET /api/checkout/:id/status` → `rielPay.checkPayment()` (`GET /v1/payments/:id`)
+→ paid → order fulfilled. Webhook (optional): `POST /api/webhook/rielpay` (body never trusted; the server re-checks with RielPay).
 
-Env: `KQP_API_KEY`, `KQP_RAIL`, `PUBLIC_BASE_URL`, `KAIROZEN_UID`, `KAIROZEN_API_KEY`.
-Diagnose: `GET <admin>/api/admin/rielpay-test` (route name kept) runs a 0.05 test payment.
+Env (or Admin → Settings → Supplier API): `RIELPAY_API_KEY` (live key), `RIELPAY_WEBHOOK_SECRET` (optional),
+`RIELPAY_BASE_URL` (default https://rielpays.com), `PUBLIC_BASE_URL`, `KAIROZEN_UID`, `KAIROZEN_API_KEY`.

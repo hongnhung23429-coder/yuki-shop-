@@ -5,15 +5,15 @@ Full storefront + admin, forked from the Porpor Topup codebase (React + Express)
 
 | Part | Provider |
 |---|---|
-| **Payments (KHQR)** | **khqrpay.site** — `server/khqrpay.js` (drop-in for the old RielPay module: same interface) |
+| **Payments (KHQR)** | **RielPay** — `server/rielPay.js` |
 | **Game top-up supplier** | **Kairozen Store reseller API** — `server/foxTopup.js` (transport rewritten; id/`fox` provider name kept so the storefront, admin selection and fulfilment code keep working) |
 
 Other suppliers from the original code (Khmer TopUp, Anajak, Bay2Game) stay in the code but are inactive unless you set their keys.
 
 ## ENV (Render → Environment; never commit keys)
-`KQP_API_KEY` (required) · `KQP_RAIL=aba|bakong` · `KQP_WEBHOOK_SECRET` (optional) · `PUBLIC_BASE_URL`
+`RIELPAY_API_KEY` (required) · `RIELPAY_WEBHOOK_SECRET` (optional) · `RIELPAY_BASE_URL` · `PUBLIC_BASE_URL`
 `KAIROZEN_UID` + `KAIROZEN_API_KEY` · `ADMIN_PASSWORD` · `ADMIN_PATH` · `DATA_DIR=/var/data` · `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID`
-Webhook (optional): `POST /api/webhook/khqrpay` — the body is never trusted; the server re-checks the payment with khqrpay.site.
+Webhook (optional): `POST /api/webhook/rielpay` — the body is never trusted; the server re-checks the payment with RielPay.
 
 ## Run
 `npm install && npm run build && npm start` (Render does this via `render-build.sh`).
@@ -35,15 +35,15 @@ list of service IDs, such as `tiktok-khmer,robux-send`; use `*` to show everythi
 
 ## Supplier API keys in Admin
 
-Admin -> Settings -> **Supplier API** lets you paste the keys for khqrpay.site, Kairozen Store, Khmer TopUp and Bay2Game
+Admin -> Settings -> **Supplier API** lets you paste the keys for RielPay, Kairozen Store, Khmer TopUp and Bay2Game
 (Anajak has its own card). Keys are stored server-side only, masked in every API response and removed from backups.
-ENV on the host always takes priority over the Admin value (`KQP_API_KEY`, `KAIROZEN_UID`, `KAIROZEN_API_KEY`,
+ENV on the host always takes priority over the Admin value (`RIELPAY_API_KEY`, `KAIROZEN_UID`, `KAIROZEN_API_KEY`,
 `KHMER_TOPUP_API_KEY`, `BAY2GAME_API_KEY`). "Test key" reads the account balance only (no order is placed).
 Note: the data folder (`DATA_DIR`) holds these keys in plain JSON, so keep it on a private persistent disk.
 
 ## Site domain in Admin
 
-Admin -> Settings -> Supplier API -> **Domain** (`siteDomain`) sets the public URL used for the khqrpay webhook, ABA open-links
+Admin -> Settings -> Supplier API -> **Domain** (`siteDomain`) sets the public URL used for the RielPay webhook, ABA open-links
 and the Anajak callback. Priority: ENV `PUBLIC_BASE_URL` / `PUBLIC_SITE_URL` / `SITE_URL` > Admin domain > host URL.
 This does not attach the domain to your host: add the DNS record (Namecheap) and the custom domain at the host as well.
 

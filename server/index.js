@@ -35,7 +35,7 @@ import {
   SHOP_HOURS,
 } from "./store.js";
 import * as khmerSystem from "./khmerSystem.js";
-import * as rielPay from "./khqrpay.js"; // khqrpay.site gateway (same interface as the old RielPay module)
+import * as rielPay from "./rielPay.js"; // RielPay (rielpays.com) KHQR gateway
 try { rielPay.bindSettings(() => getSettings()); } catch (_) {}
 try { anajakTopup.bindSettings(() => getSettings()); } catch (_) {}
 import * as khmerSystemPay from "./khmerSystemPay.js";
@@ -1874,7 +1874,7 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
   if (!rielPay.isReady("env")) {
     return res.status(503).json({
       error: "not_configured",
-      detail: "Payment not ready — set KQP_API_KEY on the server",
+      detail: "Payment not ready — set RIELPAY_API_KEY on the server",
     });
   }
   if (!body.gameId || !body.packId) {
@@ -2170,8 +2170,8 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
   }
 
   if (!rielPay.isReady("env")) {
-    updateOrder(order.id, { status: "failed", note: "QR error: KQP_API_KEY missing" });
-    return res.status(502).json({ error: "qr_failed", detail: "KQP_API_KEY missing on the server", gateway: "rielpay" });
+    updateOrder(order.id, { status: "failed", note: "QR error: RIELPAY_API_KEY missing" });
+    return res.status(502).json({ error: "qr_failed", detail: "RIELPAY_API_KEY missing on the server", gateway: "rielpay" });
   }
   qr = await tryCreate("env");
   usedGateway = "rielpay";
@@ -2454,7 +2454,7 @@ async function reconcilePendingPayments() {
 
 
 /* ---------- RielPay webhook ---------- */
-app.post(["/api/webhook/khqrpay", "/api/webhook/rielpay"], async (req, res) => {
+app.post("/api/webhook/rielpay", async (req, res) => {
   // SECURITY: the webhook body is NEVER trusted as proof of payment. It only tells us which
   // order to re-check; payment is confirmed by asking the provider's API (tryConfirmPayment),
   // which also enforces the amount. A forged webhook can therefore not mark an order paid.
@@ -3052,7 +3052,7 @@ app.get("/api/admin/rielpay-test", adminAuth, async (_req, res) => {
 app.get("/api/admin/settings", adminAuth, (_req, res) => {
   const out = maskSettings(getSettings() || {});
   out._paymentLabel = "ABA PayWay";
-  out._rielpayEnvSet = !!(process.env.KQP_API_KEY && String(process.env.KQP_API_KEY).length >= 8);
+  out._rielpayEnvSet = !!(process.env.RIELPAY_API_KEY && String(process.env.RIELPAY_API_KEY).length >= 8);
   out._tgTokenEnvSet = !!(process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN);
   out._anajakEnvSet = !!(process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY);
   out._tgTokenHint = out._tgTokenEnvSet
@@ -3200,10 +3200,6 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
     patch.siteDomain = normalizeSiteUrl(patch.siteDomain); // "" clears it
     supplierChanged = true;
   }
-  if ("kqpRail" in patch) {
-    patch.kqpRail = /^bakong$/i.test(String(patch.kqpRail || "")) ? "bakong" : "aba";
-    supplierChanged = true;
-  }
   if (supplierChanged) { try { catalog.clearPublicCatalogCache?.(); } catch {} try { foxTopup.resetFoxCache?.(); } catch {} }
   if ("paymentGateway" in patch) delete patch.paymentGateway;
   if (patch.specialItems !== undefined) {
@@ -3252,7 +3248,7 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
 app.get("/api/admin/suppliers/status", adminAuth, (_req, res) => {
   const row = (envNames, key) => { const source = credSource(envNames, key); return { configured: source !== "none", source }; };
   res.json({
-    kqp: { ...row(["KQP_API_KEY"], "kqpApiKey"), webhookSecret: row(["KQP_WEBHOOK_SECRET"], "kqpWebhookSecret").configured },
+    rielpay: { ...row(["RIELPAY_API_KEY"], "rielpayApiKey"), webhookSecret: row(["RIELPAY_WEBHOOK_SECRET"], "rielpayWebhookSecret").configured },
     kairozen: { configured: foxTopup.isFoxReady(), baseUrl: foxTopup.kairozenBaseUrl(), uid: row(["KAIROZEN_UID"], "kairozenUid").source, apiKey: row(["KAIROZEN_API_KEY"], "kairozenApiKey").source },
     khmer: row(["KHMER_TOPUP_API_KEY"], "khmerTopupApiKey"),
     bay2game: row(["BAY2GAME_API_KEY"], "bay2gameApiKey"),
@@ -3260,7 +3256,7 @@ app.get("/api/admin/suppliers/status", adminAuth, (_req, res) => {
     site: {
       url: publicBaseUrl(),
       source: normalizeSiteUrl(process.env.PUBLIC_BASE_URL || process.env.PUBLIC_SITE_URL || process.env.SITE_URL) ? "env" : (normalizeSiteUrl(getSettings()?.siteDomain) ? "admin" : (publicBaseUrl() ? "host" : "none")),
-      webhooks: publicBaseUrl() ? { khqrpay: publicBaseUrl() + "/api/webhook/khqrpay", anajak: publicBaseUrl() + "/api/webhook/anajak" } : null,
+      webhooks: publicBaseUrl() ? { rielpay: publicBaseUrl() + "/api/webhook/rielpay", anajak: publicBaseUrl() + "/api/webhook/anajak" } : null,
     },
   });
 });

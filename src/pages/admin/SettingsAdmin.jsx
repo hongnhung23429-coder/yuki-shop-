@@ -524,7 +524,7 @@ export default function SettingsAdmin() {
         <p className="ad-hint">
           <b>ABA PayWay API Key ក្នុង Admin នេះ = TikTok Khmer តែមួយ។</b>
           <br />Robux / Kairozen / Free Fire / service ផ្សេង <b>មិន</b> ប្រើ key នេះ។
-          <br />Service ផ្សេង: ដាក់ <code>KQP_API_KEY</code> (khqrpay.site) លើ <b>Render Environment</b>។
+          <br />Service ផ្សេង: ដាក់ <code>RIELPAY_API_KEY</code> (RielPay) លើ <b>Render Environment</b>។
           <br />ទុកទទេពេល Save = រក្សា key ចាស់។
         </p>
         <Field label="ABA PayWay API Key">
@@ -603,7 +603,7 @@ export default function SettingsAdmin() {
           ) : null}
           {supStatus?.site?.webhooks ? (
             <p className="ad-muted" style={{ marginTop: 6 }}>
-              Webhook khqrpay: <code>{supStatus.site.webhooks.khqrpay}</code>
+              Webhook RielPay: <code>{supStatus.site.webhooks.rielpay}</code>
               <br />Webhook Anajak: <code>{supStatus.site.webhooks.anajak}</code>
             </p>
           ) : null}
@@ -613,13 +613,12 @@ export default function SettingsAdmin() {
         </div>
         {[
           {
-            id: "kqp",
-            title: "khqrpay.site (ទទួលប្រាក់ KHQR)",
+            id: "rielpay",
+            title: "RielPay (ទទួលប្រាក់ KHQR)",
             fields: [
-              { key: "kqpApiKey", label: "KQP API Key", secret: true, ph: "kqp_..." },
-              { key: "kqpWebhookSecret", label: "Webhook Secret (ជម្រើស)", secret: true, ph: "" },
+              { key: "rielpayApiKey", label: "RielPay API Key", secret: true, ph: "sk_live_..." },
+              { key: "rielpayWebhookSecret", label: "Webhook Secret (ជម្រើស)", secret: true, ph: "" },
             ],
-            rail: true,
           },
           {
             id: "kairozen",
@@ -667,14 +666,6 @@ export default function SettingsAdmin() {
                     />
                   </Field>
                 ))}
-                {sup.rail ? (
-                  <Field label="ប្រភេទ QR">
-                    <select value={form.kqpRail || "aba"} onChange={(e) => set("kqpRail", e.target.value)}>
-                      <option value="aba">ABA</option>
-                      <option value="bakong">Bakong</option>
-                    </select>
-                  </Field>
-                ) : null}
               </div>
               {sup.testable ? (
                 <>
