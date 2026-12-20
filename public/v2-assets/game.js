@@ -114,7 +114,7 @@
       if (d.valid === true || d.result === "valid" || (d.soft && d.result !== "invalid")) {
         S.checkOk = true; S.check = { nickname: d.nickname || pid, roblox: d.roblox || null, soft: !!(d.soft && d.valid !== true && d.result !== "valid"), region: d.region || "" }; S.checkMsg = "";
       } else {
-        S.checkMsg = d.message || (d.result === "invalid" ? "Invalid ID" : r.status === 429 ? "Too many checks — wait a minute" : "Could not verify — check the ID");
+        S.checkMsg = d.message || (d.result === "invalid" ? "Invalid ID" : r.status === 429 ? "Too many checks — wait a minute" : "Could not verify — check the ID" + (function () { var c = d.error || (d.result && d.result !== "invalid" ? d.result : "") || (r.status ? "HTTP " + r.status : ""); return c ? " (" + String(c).replace(/[<>]/g, "").slice(0, 60) + ")" : ""; })());
       }
       render();
     });
