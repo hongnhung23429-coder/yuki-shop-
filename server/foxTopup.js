@@ -14,7 +14,15 @@ export const mediaUrl = kz.mediaUrl;
 
 /** @returns {"kairozen"|"topupfox"} */
 export function foxBackend() {
-  return /^topup-?fox$|^bot$/i.test(cred(["FOX_BACKEND"], "foxBackend")) ? "topupfox" : "kairozen";
+  const chosen = String(cred(["FOX_BACKEND"], "foxBackend") || "").trim();
+  if (/^topup-?fox$|^bot$/i.test(chosen)) return "topupfox";
+  if (/^kairozen$/i.test(chosen)) return "kairozen";
+  // Nothing chosen: if only the TopupFox credentials are filled in, use them. Otherwise auto top-up
+  // would look "not ready" (Kairozen is the default) and every Fox order would fall back to manual.
+  try {
+    if (!kz.isFoxReady() && bot.isFoxReady()) return "topupfox";
+  } catch {}
+  return "kairozen";
 }
 const impl = () => (foxBackend() === "topupfox" ? bot : kz);
 

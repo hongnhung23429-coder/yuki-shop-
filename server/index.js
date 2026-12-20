@@ -569,6 +569,19 @@ async function fulfillTopup(order) {
     }
   }
 
+  const isFoxOrder =
+    order.topupProvider === "fox" || order.provider === "fox" || String(order.gameId || "").startsWith("fox_");
+  if (isFoxOrder && !useFox) {
+    return updateOrder(order.id, {
+      status: "paid",
+      paidAt: order.paidAt || Date.now(),
+      providerPaid: true,
+      topupProvider: "fox",
+      needsManual: true,
+      note: "Fox supplier not configured (Admin → Services → TopupFox UID / API Key / API Secret, or ENV FOX_TOPUP_*) — fulfill manually",
+    });
+  }
+
   if (useFox) {
     const gameCode = String(order.foxGame || order.dinoGame || order.gameId || "").replace(/^fox_/, "");
     const itemCode = String(order.foxProduct || order.dinoProduct || order.packId || "");
@@ -590,7 +603,7 @@ async function fulfillTopup(order) {
       const remote = result.order || result.data || result;
       const st = foxTopup.summarizeFoxStatus(remote.status || remote.state);
       // summarizeFoxStatus returns { done, failed, pending } — map those to our order statuses
-      const nextStatus = st.done ? "done" : st.failed ? "paid" : "processing";
+      const nextStatus = st.done ? "delivered" : st.failed ? "paid" : "processing";
       return updateOrder(order.id, {
         status: nextStatus,
         paidAt: order.paidAt || Date.now(),
@@ -600,6 +613,7 @@ async function fulfillTopup(order) {
         foxStatus: remote.status || null,
         note: `Fox ${remote.id || remote.order_id || ""} · ${remote.status || ""}`,
         needsManual: st.failed,
+        ...(st.done ? { deliveredAt: Date.now() } : {}),
       });
     } catch (e) {
       return updateOrder(order.id, {
@@ -727,6 +741,41 @@ async function fulfillTopup(order) {
     ...summarizeKt(codes, statuses),
     note: `Khmer TopUp ${codes.join(", ")}`,
   });
+}
+
+/** Fox / TopupFox orders are async: ask the supplier for the final status of a "processing" order. */
+async function pollFoxStatus(order) {
+  if (!order || order.topupProvider !== "fox" || order.status !== "processing") return order;
+  if (!foxTopup.isFoxReady()) return order;
+  try {
+    const remote0 = await foxTopup.getOrder(order.foxOrderId || order.id);
+    const r = remote0.order || remote0.data || remote0;
+    const st = foxTopup.summarizeFoxStatus(r.status || r.state);
+    if (st.done) {
+      const done = updateOrder(order.id, {
+        status: "delivered",
+        deliveredAt: Date.now(),
+        foxStatus: r.status || "success",
+        needsManual: false,
+        note: `Fox ${order.foxOrderId || ""} · ${r.status || "success"}`.trim(),
+      });
+      try { tg.notifyOrder("delivered", done || getOrder(order.id)).catch(() => {}); } catch {}
+      return done || order;
+    }
+    if (st.failed) {
+      return updateOrder(order.id, {
+        status: "paid",
+        foxStatus: r.status || "failed",
+        needsManual: true,
+        note: `Fox ${r.status || "failed"} ${r.message || r.error || ""} — fulfill manually`.replace(/\s+/g, " ").trim(),
+      }) || order;
+    }
+    if (r.status && r.status !== order.foxStatus) return updateOrder(order.id, { foxStatus: r.status }) || order;
+    return order;
+  } catch (e) {
+    console.warn("[fox] poll", order.id, e && e.message ? e.message : e);
+    return order;
+  }
 }
 
 async function pollKtStatus(order) {
@@ -2511,6 +2560,7 @@ app.get("/api/checkout/:id/status", limit("paystatus", { limit: 30, windowMs: 60
   if (order.status === "processing" && (order.ktOrderCode || (order.ktOrderCodes || []).length)) {
     order = await pollKtStatus(order);
   }
+  order = await pollFoxStatus(order);
 
   res.json({ order: publicOrder(order) });
 });
@@ -2665,6 +2715,7 @@ app.get("/api/orders/track", async (req, res) => {
   // User left pay page but opens Track later — still confirm + deliver
   order = await tryConfirmPayment(order, { source: "track", ip: clientIp(req) });
   if (order.status === "processing" && order.ktOrderCode) order = await pollKtStatus(order);
+  order = await pollFoxStatus(order);
   res.json([publicOrder(order)]);
 });
 
@@ -4275,6 +4326,11 @@ app.post("/api/robux/complete", express.json(), (req, res) => {
 
 
 /* Safety net: every minute (and shortly after boot) deliver any order still waiting for stock */
+setInterval(() => {
+  // Finish Fox orders even if the buyer closed the page (max 20 per round).
+  const open = (listOrders() || []).filter((o) => o && o.topupProvider === "fox" && o.status === "processing").slice(0, 20);
+  (async () => { for (const o of open) { await pollFoxStatus(o); await new Promise((r) => setTimeout(r, 200)); } })().catch(() => {});
+}, 30 * 1000).unref?.();
 setInterval(() => fulfillAwaitingStock(), 60 * 1000).unref?.();
 setInterval(() => { reconcilePendingPayments().catch((e) => console.error('[pay-reconcile]', e)); }, 25 * 1000).unref?.();
 setTimeout(() => { reconcilePendingPayments().catch(() => {}); }, 15 * 1000).unref?.();
