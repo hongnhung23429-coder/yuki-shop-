@@ -1,0 +1,26 @@
+/* Readability pass — imported last so it wins over Admin/Theme/Pro/Design/Extras.
+   Goals: Khmer-friendly line height, no jumping cards, bigger labels/hints, stronger contrast for grey text. */
+.ad { line-height: 1.65; }
+.ad h1, .ad h2, .ad h3 { line-height: 1.4; }
+
+/* Cards stay still (the hover lift made long forms jump under the cursor) */
+.ad .ad-card { padding: clamp(14px, 2.5vw, 22px); margin-bottom: 16px; }
+.ad .ad-card:hover { transform: none; box-shadow: var(--ad-shadow); }
+.ad .ad-card h2 { font-size: 17px; margin: 0 0 12px; }
+.ad .ad-card h3 { font-size: 15px; }
+
+/* Form text */
+.ad .ad-field > span,
+.ad .ad-field > label { font-size: 13.5px; font-weight: 700; color: var(--ad-ink); }
+.ad .ad-field small { font-size: 12.5px; line-height: 1.55; color: var(--ad-ink-2); }
+.ad .ad-hint { font-size: 13px; line-height: 1.7; color: var(--ad-ink-2); }
+.ad .ad-muted { color: #5b6b84; }
+.ad pre { font-size: 12.5px; line-height: 1.55; }
+
+/* Tabs (Settings / Services) */
+.ad .ad-svc-tabs button { font-size: 14px; min-height: 44px; padding: 8px 14px; }
+
+/* Side-by-side fields collapse to one column on phones */
+@media (max-width: 720px) {
+  .ad .ad-grid-2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

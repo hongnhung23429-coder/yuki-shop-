@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import { AIcon, PageHead, Switch, WideImageSlot, api, toast } from "./ui";
 
+// Settings are grouped into tabs. Every pane stays mounted (hidden) so one Save still stores all fields.
+const SETTINGS_TABS = [
+  ["general", "ទូទៅ"],
+  ["brand", "រូបភាព · Special"],
+  ["tg", "Telegram"],
+  ["pay", "ទូទាត់ · Supplier"],
+  ["sales", "កូដ · Reseller"],
+  ["backup", "Backup"],
+];
+const HASH_TAB = { "#set-shop": "general", "#set-brand": "brand", "#set-special": "brand", "#set-tg": "tg", "#set-kai": "tg", "#set-pay": "pay", "#set-suppliers": "pay", "#set-robux": "pay", "#set-coupon": "sales", "#set-backup": "backup" };
+
 const emptyCoupon = { code: "", type: "percent", value: 10, min: 0 };
 
 function Field({ label, children, hint }) {
@@ -15,6 +26,8 @@ function Field({ label, children, hint }) {
 
 export default function SettingsAdmin() {
   const [form, setForm] = useState(null);
+  const [tab, setTab] = useState(() => (typeof window !== "undefined" && HASH_TAB[window.location.hash]) || "general");
+  const pickTab = (id) => { setTab(id); try { window.scrollTo({ top: 0 }); } catch {} };
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -171,17 +184,15 @@ export default function SettingsAdmin() {
     <form onSubmit={save} className="ad-settings">
       <PageHead km="ការកំណត់" en="Site info, announcements, store status and coupons" />
 
-      <div className="ad-seg ad-seg-scroll">
-        <a href="#set-shop" className="ad-seg-a">ហាង</a>
-        <a href="#set-brand" className="ad-seg-a">Logo / Banner</a>
-        <a href="#set-special" className="ad-seg-a">Special Items</a>
-        <a href="#set-tg" className="ad-seg-a">Telegram</a>
-        <a href="#set-pay" className="ad-seg-a">Payment</a>
-        <a href="#set-robux" className="ad-seg-a">Robux Auto</a>
-        <a href="#set-coupon" className="ad-seg-a">Coupon</a>
-        <a href="#set-backup" className="ad-seg-a">Backup</a>
+      <div className="ad-svc-tabs" role="tablist">
+        {SETTINGS_TABS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" className={tab === id ? "on" : ""} onClick={() => pickTab(id)}>
+            {label}
+          </button>
+        ))}
       </div>
 
+      <div hidden={tab !== "general"}>
       <section className="ad-card" id="set-shop">
         <h2>ព័ត៌មានហាង</h2>
         <div className="ad-row2">
@@ -205,8 +216,10 @@ export default function SettingsAdmin() {
           <input value={form.messenger || ""} onChange={(e) => set("messenger", e.target.value)} placeholder="https://m.me/…" />
         </Field>
       </section>
+      </div>
 
       
+      <div hidden={tab !== "brand"}>
       <section className="ad-card" id="set-special">
         <h3 className="ad-card-title">Special Items · កញ្ចប់ពិសេស (Homepage)</h3>
         <p className="ad-hint" style={{ marginBottom: 12 }}>
@@ -347,7 +360,9 @@ export default function SettingsAdmin() {
           + បន្ថែម Special Item
         </button>
       </section>
+      </div>
 
+      <div hidden={tab !== "tg"}>
 <section className="ad-card" id="set-tg">
         <h2>Telegram Login</h2>
         <div className="ad-grid-2">
@@ -388,8 +403,10 @@ export default function SettingsAdmin() {
           (ត្រូវនឹង domain ដែលអ្នកប្រើប្រាស់ — មិនមែន your-domain.com គ្មាន www)
         </p>
       </section>
+      </div>
 
 
+      <div hidden={tab !== "tg"}>
       <section className="ad-card" id="set-kai">
         <h2>Kai- Bot (TikTok Khmer only)</h2>
         <p className="ad-hint">
@@ -459,7 +476,9 @@ export default function SettingsAdmin() {
           </Field>
         </div>
       </section>
+      </div>
 
+      <div hidden={tab !== "brand"}>
       <section className="ad-card">
         <h2 id="set-brand-h">Logo គេហទំព័រ</h2>
         <p className="ad-hint">បង្ហាញនៅ Header ហើយក៏ជា Favicon (រូបតូចក្នុង Google/Browser) និង Icon របស់ App ពេលអតិថិជន Download ។ ណែនាំរូបការ៉េ (PNG ផ្ទៃថ្លា) ទំហំ 512×512 ។ ទុកទទេ = ប្រើ "PP" ដើម</p>
@@ -474,7 +493,9 @@ export default function SettingsAdmin() {
           onClear={() => set("logoUrl", "")}
         />
       </section>
+      </div>
 
+      <div hidden={tab !== "brand"}>
       <section className="ad-card">
         <h2>Banner គេហទំព័រ</h2>
         <p className="ad-hint">
@@ -504,7 +525,9 @@ export default function SettingsAdmin() {
           ) : null}
         </div>
       </section>
+      </div>
 
+      <div hidden={tab !== "general"}>
       <section className="ad-card">
         <h2>សេចក្តីជូនដំណឹង</h2>
         <p className="ad-hint">បង្ហាញនៅលើទំព័រហាង (ទុកទទេ ប្រសិនបើមិនចង់បង្ហាញ)</p>
@@ -517,8 +540,10 @@ export default function SettingsAdmin() {
           </Field>
         </div>
       </section>
+      </div>
 
 
+      <div hidden={tab !== "pay"}>
       <section className="ad-card" id="set-pay">
         <h2>ការទូទាត់ — TikTok Khmer តែប៉ុណ្ណោះ</h2>
         <p className="ad-hint">
@@ -541,8 +566,10 @@ export default function SettingsAdmin() {
         </button>
         {testOut ? <pre className="ad-pre">{testOut}</pre> : null}
       </section>
+      </div>
 
       
+      <div hidden={tab !== "pay"}>
       <section className="ad-card" id="set-suppliers">
         <h2>Supplier API — ដាក់ Key នៅទីនេះ</h2>
         <p className="ad-hint">
@@ -682,7 +709,9 @@ export default function SettingsAdmin() {
           Test ត្រូវ <b>Save</b> ជាមុន។ ការ Test អានតែសមតុល្យ មិនបញ្ជាទិញទេ។ Anajak ដាក់នៅផ្នែក Anajak ខាងក្រោម។
         </p>
       </section>
+      </div>
 
+      <div hidden={tab !== "pay"}>
       <section className="ad-card" id="set-robux">
         <h2>Robux Send Auto (Group Payout)</h2>
         <p className="ad-hint">
@@ -736,7 +765,9 @@ export default function SettingsAdmin() {
           <pre style={{ marginTop: 12, padding: 12, borderRadius: 12, background: "var(--bg)", border: "1px solid var(--line)", fontSize: 12, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{robuxTest}</pre>
         ) : null}
       </section>
+      </div>
 
+      <div hidden={tab !== "pay"}>
 <section className="ad-card ad-anajak-card">
         <div className="ad-anajak-head">
           <div>
@@ -779,7 +810,9 @@ export default function SettingsAdmin() {
         </div>
         {anajakInfo ? <pre className="ad-anajak-result">{anajakInfo}</pre> : null}
       </section>
+      </div>
 
+      <div hidden={tab !== "general"}>
 <section className="ad-card">
         <h2>ស្ថានភាពហាង</h2>
         <div className="ad-toggle-row">
@@ -846,7 +879,9 @@ export default function SettingsAdmin() {
           <Switch checked={!!form.maintenance} onChange={(v) => set("maintenance", v)} label="Maintenance" />
         </div>
       </section>
+      </div>
 
+      <div hidden={tab !== "sales"}>
       <section className="ad-card">
         <h2>កូដបញ្ចុះតម្លៃ</h2>
         {form.coupons.length > 0 ? (
@@ -878,8 +913,10 @@ export default function SettingsAdmin() {
           <AIcon name="plus" size={15} /> បន្ថែមកូដ
         </button>
       </section>
+      </div>
 
 
+      <div hidden={tab !== "sales"}>
       <section className="ad-card">
         <h2>Reseller (តម្លៃថេរ $ — មិនមែន %)</h2>
         <p className="ad-muted" style={{ marginBottom: 12 }}>
@@ -995,6 +1032,7 @@ export default function SettingsAdmin() {
           + បន្ថែមតម្លៃ pack
         </button>
       </section>
+      </div>
 
       <div className="ad-savebar">
         <span className={dirty ? "wait" : "ok"}>{dirty ? "មានការផ្លាស់ប្តូរមិនទាន់រក្សាទុក" : "គ្មានការផ្លាស់ប្តូរ"}</span>
@@ -1003,6 +1041,7 @@ export default function SettingsAdmin() {
         </button>
       </div>
 
+      <div hidden={tab !== "backup"}>
       <section className="ad-card" id="set-backup">
         <h2>Backup / Restore (ផ្លាស់ Server)</h2>
         <p className="ad-hint">
@@ -1052,6 +1091,7 @@ export default function SettingsAdmin() {
           ក្រោយ restore លើ server ថ្មី ត្រូវដាក់ env ដដែល: ADMIN_PASSWORD, TELEGRAM_BOT_TOKEN, payment API keys (Render)។
         </p>
       </section>
+      </div>
     </form>
   );
 }
