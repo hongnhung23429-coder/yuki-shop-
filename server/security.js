@@ -128,6 +128,7 @@ export function sendBlocked(req, res, error, retryAfter) {
   const wantsHtml = !String(req.path || "").startsWith("/api/") && String(req.headers?.accept || "").includes("text/html");
   if (!wantsHtml) return res.status(429).json({ error, retryAfter });
   const locked = error === "ip_locked";
+  const perm = locked && ((ipLocks.get(clientIp(req)) || 0) - now() > 365 * 24 * 3600_000); // permanent ban (2nd offence)
   const secs = Math.max(1, Math.round(Number(retryAfter) || 60));
   res.setHeader("Cache-Control", "no-store");
   return res.status(429).type("html").send(`<!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${locked ? "Access blocked" : "Too many requests"}</title>
@@ -148,13 +149,13 @@ h1{font-family:Koulen,"Noto Sans Khmer",sans-serif;font-size:24px;line-height:1.
 a{color:#6ee7b7}@media(prefers-reduced-motion:reduce){.i::after{animation:none}}
 </style></head><body><div class="c">
 <div class="i"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/></svg></div>
-<h1>${locked ? "ការចូលប្រើត្រូវបានរារាំងបណ្តោះអាសន្ន" : "សំណើច្រើនពេក"}</h1>
+<h1>${perm ? "ការចូលប្រើត្រូវបានរារាំងជាអចិន្ត្រៃយ៍" : locked ? "ការចូលប្រើត្រូវបានរារាំងបណ្តោះអាសន្ន" : "សំណើច្រើនពេក"}</h1>
 <p>${locked ? "ប្រព័ន្ធសុវត្ថិភាពរកឃើញសកម្មភាពមិនធម្មតាពីបណ្តាញរបស់អ្នក។" : "សូមរង់ចាំបន្តិច រួចព្យាយាមម្តងទៀត។"}</p>
-<p class="en">${locked ? "Access temporarily blocked due to unusual traffic." : "Too many requests. Please wait a moment."}</p>
-<div class="box"><div class="t" id="t"></div><div class="bar"><i id="b"></i></div><div class="l" id="m">Retry in</div></div>
+<p class="en">${perm ? "Access has been permanently blocked due to repeated abuse. If this is a mistake, please contact support." : locked ? "Access temporarily blocked due to unusual traffic." : "Too many requests. Please wait a moment."}</p>
+${perm ? "" : '<div class="box"><div class="t" id="t"></div><div class="bar"><i id="b"></i></div><div class="l" id="m">Retry in</div></div>'}
 <a class="btn" href="${esc(process.env.SUPPORT_TELEGRAM_URL || "https://t.me/smos_sne1")}" rel="noopener">ទាក់ទងជំនួយ · Support</a><p class="sm">បើអ្នកជាអតិថិជនពិតប្រាកដ សូមទាក់ទងជំនួយ</p></div>
-<script>(function(){var s=${secs},S0=${secs},e=document.getElementById("t"),bar=document.getElementById("b");function f(n){var h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=n%60;return(h?h+"h ":"")+(h||m?m+"m ":"")+x+"s"}
-function tick(){if(s<=0){e.textContent="✓";bar.style.width="0";document.getElementById("m").innerHTML='<a href="/">Reload</a>';return}e.textContent=f(s);bar.style.width=(100*s/S0)+"%";s--;setTimeout(tick,1000)}tick()})();</script></body></html>`);
+<script>${perm ? "" : `(function(){var s=${secs},S0=${secs},e=document.getElementById("t"),bar=document.getElementById("b");function f(n){var h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=n%60;return(h?h+"h ":"")+(h||m?m+"m ":"")+x+"s"}
+function tick(){if(s<=0){e.textContent="✓";bar.style.width="0";document.getElementById("m").innerHTML='<a href="/">Reload</a>';return}e.textContent=f(s);bar.style.width=(100*s/S0)+"%";s--;setTimeout(tick,1000)}tick()})();`}</script></body></html>`);
 }
 
 /** Express middleware factory */
