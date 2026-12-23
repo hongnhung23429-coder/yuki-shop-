@@ -854,3 +854,12 @@ html{font-synthesis:none}
 footer.foot .cols a{padding:2px 0}
 footer.foot .cols .f-follow{grid-column:auto}
 @media(max-width:640px){footer.foot .cols{grid-template-columns:1fr 1fr;gap:22px 16px}footer.foot .cols .f-follow{grid-column:1/-1}}
+
+/* ---- extra shine: glossy glass cards (2026-12-24b) ---- */
+.pkg{background:linear-gradient(160deg,#ffffff 0%,rgba(240,255,251,.9) 45%,rgba(205,249,238,.75) 100%);box-shadow:0 10px 26px rgba(8,67,48,.18),0 1px 0 rgba(255,255,255,.9) inset,0 -14px 22px rgba(42,230,176,.10) inset,0 0 0 1px rgba(255,255,255,.6)}
+.pkg::before{height:46%;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.35) 55%,rgba(255,255,255,0))}
+.pkg::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);pointer-events:none;transition:left .7s ease}
+.pkg:hover::after{left:130%}
+.pkg.active::after{display:none}
+.pkg-info b{text-shadow:0 1px 0 rgba(255,255,255,.9)}
+.pkg-ico{box-shadow:inset 0 2px 3px rgba(255,255,255,.95),0 6px 14px rgba(8,67,48,.2);border:1px solid rgba(255,255,255,.9)}
