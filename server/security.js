@@ -20,20 +20,20 @@ const alertCooldown = new Map(); // eventKey -> last alert ts
  * Progressive lock: same IP again → longer ban.
  * @param maxCapHours default 72; large DDoS can pass 168 (7 days)
  */
+const PERMANENT_MINUTES = 10 * 365 * 24 * 60; // "forever"
+function lockLabel(prog) { return prog.permanent ? "PERMANENT (2nd offence)" : prog.minutes + " min"; }
 export function progressiveLockMinutes(ip, baseMinutes = 30, maxCapHours = 72) {
   const base = Math.max(1, Number(baseMinutes) || 30);
   const capH = Math.max(1, Number(maxCapHours) || 72);
   const row = lockStrikes.get(ip) || { n: 0, lastAt: 0 };
-  // decay: if quiet > 7 days, reset strike counter
-  if (row.lastAt && now() - row.lastAt > 7 * 24 * 60 * 60 * 1000) {
-    row.n = 0;
-  }
+  // No decay: an IP that attacks again after being banned is banned for good.
   row.n = Math.min((row.n || 0) + 1, 10);
   row.lastAt = now();
   lockStrikes.set(ip, row);
-  // 1→base, 2→2x, 3→4x … up to maxCapHours
-  const mins = Math.min(base * Math.pow(2, row.n - 1), capH * 60);
-  return { minutes: Math.round(mins), strikes: row.n, capHours: capH };
+  // 1st offence → timed ban (base..cap). 2nd offence (and any after) → permanent ban (~10 years, survives restarts).
+  if (row.n >= 2) return { minutes: PERMANENT_MINUTES, strikes: row.n, capHours: capH, permanent: true };
+  const mins = Math.min(base, capH * 60);
+  return { minutes: Math.round(mins), strikes: row.n, capHours: capH, permanent: false };
 }
 let securityAlertFn = null; // async (text) => void — set from index via setSecurityAlertHandler
 
@@ -83,6 +83,7 @@ export function lockIp(ip, minutes = 20, reason = "flood") {
 
 export function unlockIp(ip) {
   ipLocks.delete(ip);
+  lockStrikes.delete(ip); // manual unblock also forgives past strikes
   persistLocks();
   auditLog("ip_unlocked", { ip });
 }
@@ -185,7 +186,7 @@ export function limit(name, opts) {
           maybeAlert(
             `repeat:${ip}`,
             `🚨 <b>YUKI REPEAT FLOOD</b>\n🌐 IP: <code>${ip}</code>\n📈 Strike <b>#${prog.strikes}</b>\n` +
-              `🛡 IP LOCKED <b>${prog.minutes}</b> min (~${(prog.minutes / 60).toFixed(1)}h)\n💻 UA: <code>${clientUa(req).slice(0, 100)}</code>`
+              `🛡 IP LOCKED <b>${lockLabel(prog)}</b>\n💻 UA: <code>${clientUa(req).slice(0, 100)}</code>`
           );
           return sendBlocked(req, res, "ip_locked", retrySec);
         }
@@ -258,7 +259,7 @@ export function globalApiShield(opts = {}) {
             `🔗 ${req.method} <code>${String(req.path || req.url || "").slice(0, 100)}</code>\n` +
             `📊 Rate: <b>${arr.length}</b> req / ${Math.round(burstMs / 1000)}s (limit ${burst})\n` +
             `📈 Strike <b>#${prog.strikes}</b>\n` +
-            `🛡 IP LOCKED <b>${prog.minutes}</b> min (~${(prog.minutes / 60).toFixed(1)}h, cap ${capH}h)\n` +
+            `🛡 IP LOCKED <b>${lockLabel(prog)}</b>\n` +
             `💻 Agent: <code>${clientUa(req).slice(0, 120)}</code>\n` +
             `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
         );
@@ -300,7 +301,7 @@ export function concurrencyGuard({ max = 30 } = {}) {
             `🔗 ${req.method} <code>${String(req.path || "").slice(0, 100)}</code>\n` +
             `📊 Concurrent: <b>${n}</b> (limit ${maxN})\n` +
             `📈 Strike <b>#${prog.strikes}</b>\n` +
-            `🛡 IP LOCKED <b>${prog.minutes}</b> min\n` +
+            `🛡 IP LOCKED <b>${lockLabel(prog)}</b>\n` +
             `💻 <code>${clientUa(req).slice(0, 100)}</code>\n` +
             `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
         );
@@ -365,7 +366,7 @@ export function siteShield(opts = {}) {
             `🔗 ${req.method} <code>${String(req.path || req.url || "").slice(0, 100)}</code>\n` +
             `📊 ${arr.length} req / ${Math.round(burstMs / 1000)}s (site limit ${burst})\n` +
             `📈 Strike <b>#${prog.strikes}</b>\n` +
-            `🛡 IP LOCKED <b>${prog.minutes}</b> min\n` +
+            `🛡 IP LOCKED <b>${lockLabel(prog)}</b>\n` +
             `💻 <code>${clientUa(req).slice(0, 100)}</code>\n` +
             `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
         );
@@ -502,7 +503,7 @@ export function softBotGate(req, res, next) {
           `🌐 IP: <code>${ip}</code>\n` +
           `🔗 Path: <code>${rawUrl.slice(0, 140)}</code>\n` +
           `📊 Probes: <b>${n}</b> · secret path · strike <b>#${prog.strikes}</b>\n` +
-          `🛡 IP LOCKED <b>${prog.minutes}</b> minutes\n` +
+          `🛡 IP LOCKED <b>${lockLabel(prog)}</b>\n` +
           `💻 Device: <code>${ua.slice(0, 100) || "empty"}</code>\n` +
           `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
       );
@@ -517,7 +518,7 @@ export function softBotGate(req, res, next) {
           `🌐 IP: <code>${ip}</code>\n` +
           `🔗 Path: <code>${rawUrl.slice(0, 140)}</code>\n` +
           `📊 Probes from IP: <b>${n}</b> · strike <b>#${prog.strikes}</b>\n` +
-          `🛡 IP LOCKED <b>${prog.minutes}</b> minutes\n` +
+          `🛡 IP LOCKED <b>${lockLabel(prog)}</b>\n` +
           `💻 Device: <code>${ua.slice(0, 100) || "empty"}</code>\n` +
           `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
       );
@@ -772,7 +773,7 @@ function persistLocks() {
       const locks = {};
       for (const [ip, until] of ipLocks) if (until > t) locks[ip] = until;
       const strikes = {};
-      for (const [ip, row] of lockStrikes) if (t - (row.lastAt || 0) < 7 * 24 * 3600_000) strikes[ip] = row;
+      for (const [ip, row] of lockStrikes) strikes[ip] = row; // kept forever (2nd offence = permanent ban)
       fs.writeFileSync(LOCK_FILE, JSON.stringify({ locks, strikes }));
     } catch (e) {
       console.warn("[ip-locks] save failed:", e.message);
