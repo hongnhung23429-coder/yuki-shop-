@@ -1,0 +1,33 @@
+/* v2 product guide popup ("ការណែនាំ") — colours follow the site theme variables from v2.css */
+html.vg-lock{overflow:hidden}
+.vg{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;overflow:auto;color:var(--ink,#102921)}
+.vg::backdrop{background:rgba(3,20,14,.66);backdrop-filter:blur(6px)}
+.vg[open]{display:flex;align-items:center;justify-content:center;padding:18px}
+.vg-card{position:relative;width:min(440px,100%);background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12);animation:vg-in .38s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes vg-in{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+.vg-head{position:relative;padding:30px 24px 24px;text-align:center;color:#fff;background:radial-gradient(120% 120% at 15% 0%,var(--blue-sky,#40f1c6) 0%,var(--blue-main,#22d39a) 38%,var(--blue-navy,#19523f) 100%);overflow:hidden}
+.vg-head::before,.vg-head::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+.vg-head::before{width:150px;height:150px;right:-50px;top:-60px}
+.vg-head::after{width:90px;height:90px;left:-30px;bottom:-40px;background:rgba(255,255,255,.1)}
+.vg-ico{position:relative;z-index:1;width:64px;height:64px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 10px 24px rgba(0,0,0,.18)}
+.vg-ico svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.vg-title{position:relative;z-index:1;margin:0;font:800 22px/1.3 var(--font-display,Lexend,system-ui,sans-serif);letter-spacing:.2px;text-shadow:0 2px 8px rgba(0,0,0,.22)}
+.vg-sub{position:relative;z-index:1;margin:6px 0 0;font-size:13.5px;line-height:1.55;opacity:.92}
+.vg-body{padding:20px 22px 22px}
+.vg-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:0 0 16px}
+.vg-chips span{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--blue-soft,#effffc);color:var(--blue-navy,#19523f);border:1px solid var(--blue-border,#c1fcf1)}
+.vg-chips span.x{background:#fff1f0;color:#c0352b;border-color:#ffd0cb;text-decoration:line-through}
+.vg-steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.vg-steps li{position:relative;display:flex;gap:13px;align-items:flex-start;padding:0 0 16px}
+.vg-steps li:last-child{padding-bottom:0}
+.vg-steps li::before{content:"";position:absolute;left:15px;top:32px;bottom:2px;width:2px;background:linear-gradient(var(--blue-border,#c1fcf1),transparent)}
+.vg-steps li:last-child::before{display:none}
+.vg-steps i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 var(--font-display,Lexend,sans-serif);font-style:normal;color:#fff;background:linear-gradient(145deg,var(--blue-bright,#2ae6b0),var(--blue-navy,#19523f));box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.vg-steps span{flex:1;min-width:0;padding-top:5px;font-size:14.5px;line-height:1.65;color:var(--ink,#102921);overflow-wrap:anywhere}
+.vg-steps b{color:var(--blue-navy,#19523f);background:var(--blue-soft,#effffc);padding:0 5px;border-radius:5px;font-weight:800}
+.vg-ok{display:block;width:100%;margin-top:20px;padding:14px 18px;border:0;border-radius:15px;cursor:pointer;font:800 16px/1 var(--font-display,Lexend,sans-serif);color:#fff;background:linear-gradient(135deg,var(--blue-bright,#2ae6b0),var(--blue-main,#22d39a) 40%,var(--blue-navy,#19523f));box-shadow:0 12px 26px rgba(0,0,0,.28);transition:transform .15s,filter .15s}
+.vg-ok:hover{filter:brightness(1.08)}.vg-ok:active{transform:scale(.98)}
+.vg-ok:focus-visible{outline:3px solid var(--gold,#ffc83d);outline-offset:3px}
+.vg-fab{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:0;border-radius:999px;cursor:pointer;font:700 13px/1 var(--font-display,Lexend,sans-serif);color:#fff;background:linear-gradient(135deg,var(--blue-main,#22d39a),var(--blue-navy,#19523f));box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 1.5px rgba(255,255,255,.35)}
+.vg-fab svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.vg-card{animation:none}}
