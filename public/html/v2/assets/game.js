@@ -79,14 +79,14 @@
       '<div class="t-card game-head"><div class="game-icon">' + (g.image ? '<img src="' + E(g.image) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px" referrerpolicy="no-referrer" onerror="this.remove()">' : mark) + '</div>' +
       '<div><div class="game-title">' + E(g.name) + '</div><div class="badges"><span><svg viewBox="0 0 24 24" width="12" height="12"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg> Secure</span><span><svg viewBox="0 0 24 24" width="12" height="12"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Fast</span><span><svg viewBox="0 0 24 24" width="12" height="12"><path d="M20 6L9 17l-5-5"/></svg> Trusted</span><span><svg viewBox="0 0 24 24" width="12" height="12"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2 2"/></svg> Easy</span></div></div></div>' +
       '<div class="t-card"><div class="step-head"><span class="step-num">1</span><h2>Enter Information</h2><span class="step-line"></span></div>' +
-      '<div class="id-row" style="' + (hasZone() || hasServer() ? "" : "grid-template-columns:1fr auto") + '">' +
+      '<div class="id-row" style="' + (hasZone() || hasServer() ? "" : (S.game.noIdCheck ? "grid-template-columns:1fr" : "grid-template-columns:1fr auto")) + '">' +
       '<div class="field"><label>' + E(idLabel()) + '</label><input id="f-user" type="text" inputmode="text" value="' + E(S.userId) + '" placeholder="' + E(idLabel()) + '"></div>' +
       (hasZone() ? '<div class="field"><label>' + E(zoneLabel()) + '</label><input id="f-zone" type="text" value="' + E(S.zoneId) + '" placeholder="' + E(zoneLabel()) + '"></div>' : "") +
       (hasServer() ? '<div class="field"><label>Server</label><select id="f-server" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #cce0dc;font:600 14px Lexend,"Kdam Thmor Pro",sans-serif"><option value="">Select server</option>' +
         g.servers.map(function (s) { var v = typeof s === "object" ? (s.id || s.value || s.name) : s, n = typeof s === "object" ? (s.name || s.label || v) : s; return '<option value="' + E(v) + '"' + (String(v) === S.server ? " selected" : "") + '>' + E(n) + '</option>'; }).join("") + '</select></div>' : "") +
-      '<button class="btn-check" id="btnCheck" type="button">Check ID <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
+      (S.game.noIdCheck ? '' : '<button class="btn-check" id="btnCheck" type="button">Check ID <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>') + '</div>' +
       rbxCard() + playerCard() + '<div class="id-msg ' + (S.checkOk ? "ok" : "warn") + '" id="idMsg"><span>ⓘ</span><span>' +
-        E(S.checkOk ? ((S.check && S.check.nickname) || S.userId) : (S.checkMsg || "សូមបញ្ចូលព័ត៌មានគណនី រួចចុច Check ID")) + '</span></div>' + notesHtml() + '</div>' +
+        E(S.checkOk ? ((S.check && S.check.nickname) || S.userId) : (S.checkMsg || (S.game.noIdCheck ? "សូមបញ្ចូលព័ត៌មានគណនីឲ្យបានត្រឹមត្រូវ រួចជ្រើសកញ្ចប់" : "សូមបញ្ចូលព័ត៌មានគណនី រួចចុច Check ID"))) + '</span></div>' + notesHtml() + '</div>' +
       '<div class="t-card"><div class="step-head"><span class="step-num">2</span><h2>Select Package</h2><span class="step-line"></span></div>' + packsHtml() + '</div>' +
       '</div>' +
       '<aside class="pay-box"><div class="pay-title">Select Payment</div>' +
@@ -293,7 +293,7 @@
     if ($("f-server")) $("f-server").onchange = function (e) { S.server = e.target.value; S.checkOk = false; };
     $("f-coupon").oninput = function (e) { S.coupon = e.target.value; };
     $("f-agree").onchange = function (e) { S.agreed = e.target.checked; S.err = ""; };
-    $("btnCheck").onclick = checkId;
+    if ($("btnCheck")) $("btnCheck").onclick = checkId;
     $("btnCoupon").onclick = applyCoupon;
     $("btnOrder").onclick = pay;
     root.querySelectorAll("[data-pack]").forEach(function (b) { b.onclick = function () {

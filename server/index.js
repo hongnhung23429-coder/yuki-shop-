@@ -1300,6 +1300,13 @@ app.post("/api/verify", limit("verify", { limit: 15, windowMs: 60_000 }), async 
       if (raw.length >= 2) return res.json({ result: "valid", valid: true, soft: true, nickname: raw, message: "ID accepted — you can pay", provider: "bay2game" });
       return res.json({ result: "invalid", valid: false, message: "Enter a valid ID" });
     }
+    // Anajak has no player-lookup endpoint, and Fox without credentials cannot look anyone up: the Khmer
+    // supplier lookup below would only fail for these slugs, so accept the ID as entered.
+    if (game.provider === "anajak" || (game.provider === "fox" && !foxTopup.isFoxReady())) {
+      const raw = String(playerId || "").trim();
+      if (raw.length >= 2) return res.json({ result: "valid", valid: true, soft: true, nickname: raw, message: "ID accepted — you can pay", provider: game.provider });
+      return res.json({ result: "invalid", valid: false, message: "Enter a valid ID" });
+    }
     // Closed local product may still be sold via Dino/Khmer on Home — allow Check ID
     if (game.open === false) {
       const slugL0 = String(game.id || slug).toLowerCase();
