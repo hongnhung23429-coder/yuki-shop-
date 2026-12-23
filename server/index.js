@@ -209,6 +209,8 @@ app.use("/api/", globalApiShield({ perMin: 100, burst: 20, burstMs: 5_000 }));
 app.use("/api/", limit("api", { limit: 90, windowMs: 60_000 }));
 // Flood shield for HTML pages (/, /game/:id, SPA routes, *.html): static assets and /api are excluded.
 // 150 page loads / min / IP is far above normal use; pair with Cloudflare at the edge.
+// Daily per-IP cap on sensitive endpoints (checkout / logins). Override with env DAILY_LIMIT (default 100).
+const DAILY_LIMIT = Math.max(1, Number(process.env.DAILY_LIMIT) || 100);
 const pageFloodLimiter = limit("page", { limit: 150, windowMs: 60_000 });
 app.use((req, res, next) => {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
@@ -1699,7 +1701,7 @@ function setTgCookie(res, user, req) {
   });
 }
 
-app.post("/api/auth/telegram", limit("tglogin", { limit: 20, windowMs: 60_000 }), (req, res) => {
+app.post("/api/auth/telegram", limit("tglogin", { limit: 20, windowMs: 60_000 }), limit("tglogin_day", { limit: DAILY_LIMIT, windowMs: 86_400_000 }), (req, res) => {
   const v = tg.verifyTelegramLogin(req.body || {});
   if (!v.ok) {
     console.warn("[tg-login]", v.error, req.body?.id);
@@ -1913,7 +1915,7 @@ app.post("/api/auth/logout", (req, res) => {
   res.json({ ok: true });
 });
 
-app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 }), async (req, res, next) => {
+app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 }), limit("checkout_day", { limit: DAILY_LIMIT, windowMs: 86_400_000 }), async (req, res, next) => {
   try {
   const body = req.body || {};
   const settings = getSettings();
@@ -2723,7 +2725,7 @@ app.get("/api/admin/login-config", limit("login", { limit: 30, windowMs: 60_000 
   res.json({ totpEnabled: adminTotpEnabled() });
 });
 
-app.post("/api/admin/login", limit("login", { limit: 10, windowMs: 60_000 }), (req, res) => {
+app.post("/api/admin/login", limit("login", { limit: 10, windowMs: 60_000 }), limit("login_day", { limit: DAILY_LIMIT, windowMs: 86_400_000 }), (req, res) => {
   const ip = clientIp(req);
   const allowed = checkLoginAllowed(ip);
   if (!allowed.ok) {
