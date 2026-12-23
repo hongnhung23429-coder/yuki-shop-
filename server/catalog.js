@@ -3,7 +3,7 @@
  * Admin chooses which games / packages to sell + markup (Admin → Services).
  */
 import { getSettings } from "./store.js";
-import { cleanGuide, publicGuide } from "./guide.js";
+import { cleanGuide, publicGuide, cleanSections } from "./guide.js";
 import * as khmerTopup from "./khmerTopup.js";
 import * as foxTopup from "./foxTopup.js";
 import * as bay2game from "./bay2game.js";
@@ -203,6 +203,7 @@ export async function storefront() {
       open: isOpen,
       showWhenOff: !!s?.showWhenOff,
       safetyGuide: publicGuide(s?.safetyGuide),
+      sectionTitles: cleanSections(s?.sectionTitles),
       notesKm: String(s?.notesKm || "").trim(),
       notesEn: String(s?.notesEn || s?.notesKm || "").trim(),
       hasZone: !!(
@@ -438,6 +439,7 @@ export function sanitizeSelection(input) {
       packTags,
       packBonus,
       safetyGuide: cleanGuide(v?.safetyGuide),
+      sectionTitles: cleanSections(v?.sectionTitles),
       notesKm: notesKm || undefined,
       notesEn: notesEn || undefined,
       idHintKm: idHintKm || undefined,
@@ -548,6 +550,7 @@ export async function foxStorefront() {
       featured: !!(s?.famous || s?.featured),
       provider: "fox",
       safetyGuide: publicGuide(s?.safetyGuide),
+      sectionTitles: cleanSections(s?.sectionTitles),
       notesKm: String(s?.notesKm || "").trim(),
       notesEn: String(s?.notesEn || s?.notesKm || "").trim(),
       idHintKm: String(s?.idHintKm || "").trim(),
@@ -616,6 +619,7 @@ export async function b2gStorefront() {
       featured: !!(s.famous || s.featured),
       provider: "bay2game",
       safetyGuide: publicGuide(s.safetyGuide),
+      sectionTitles: cleanSections(s.sectionTitles),
       notesKm: String(s?.notesKm || "").trim(),
       notesEn: String(s?.notesEn || s?.notesKm || "").trim(),
       idHintKm: String(s?.idHintKm || "").trim(),

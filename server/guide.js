@@ -31,6 +31,11 @@ export function cleanGuide(sg, { defaultEnabled = false } = {}) {
   };
 }
 
+/** Admin-edited section headings for the package list: one "Original name = Shown title" per line (order = display order). */
+export function cleanSections(v) {
+  return String(v ?? "").replace(/[<>]/g, "").split(/\n+/).map((l) => l.trim().slice(0, 90)).filter(Boolean).slice(0, 20).join("\n");
+}
+
 /** Only expose a guide to customers when it is on and has at least one step. */
 export function publicGuide(sg) {
   const g = cleanGuide(sg);

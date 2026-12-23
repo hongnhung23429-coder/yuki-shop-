@@ -1,5 +1,5 @@
 import express from "express";
-import { cleanGuide } from "./guide.js";
+import { cleanGuide, cleanSections } from "./guide.js";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
@@ -3579,6 +3579,7 @@ app.put("/api/admin/local-products", adminAuth, (req, res) => {
         customerNoteEn: String(g.customerNoteEn || "").trim().slice(0, 1000),
         supportContact: String(g.supportContact || "https://t.me/kairozen_support").trim().slice(0, 120),
         safetyGuide: cleanGuide(g.safetyGuide),
+        sectionTitles: cleanSections(g.sectionTitles),
         packs,
       };
     })

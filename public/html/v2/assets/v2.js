@@ -89,8 +89,8 @@
       '<div><a class="logo" href="/"><img class="mark" src="/html/img/yuki-logo.png?v=3" alt=""><span class="wm">YUKI <b>STORE</b></span></a>' +
       "<p>Premium game top-up · Cambodia</p></div>" +
       '<div class="cols">' +
-      "<div><b>Links</b><a href=\"/\">Home</a><a href=\"/html/v2/orders.html\">Track Order</a><a href=\"/html/v2/reseller.html\">Reseller</a></div>" +
-      "<div><b>Support</b><a href=\"" + SUPPORT + "\" target=\"_blank\" rel=\"noopener\">Telegram</a><a href=\"/support\">Help</a></div>" +
+      "<div><b>Quick Links</b><a href=\"/\">Home</a><a href=\"/html/v2/orders.html\">Track Order</a><a href=\"/login\">My Account</a><a href=\"" + SUPPORT + "\" target=\"_blank\" rel=\"noopener\">Live Chat</a><a href=\"/html/v2/reseller.html\">Reseller</a></div>" +
+      "<div class=\"f-follow\"><b>Follow Us</b><a href=\"" + SUPPORT + "\" target=\"_blank\" rel=\"noopener\">Telegram</a><a href=\"/support\">Help Center</a></div>" +
       "<div><b>Legal</b><a href=\"/legal/terms\">Terms &amp; Conditions</a><a href=\"/legal/privacy\">Privacy Policy</a><a href=\"/legal/cookies\">Cookies</a></div>" +
       "</div>" +
       '<div class="foot-bot"><span>© ' + new Date().getFullYear() + ' YUKI STORE. All rights reserved.</span>' +

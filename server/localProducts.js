@@ -9,7 +9,7 @@
  */
 import { getSettings, stockCount } from "./store.js";
 const hasOwn = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k) && o[k] !== undefined && o[k] !== null;
-import { cleanGuide } from "./guide.js";
+import { cleanGuide, cleanSections } from "./guide.js";
 
 /** Default product art when admin has not uploaded an image (keeps storefront looking finished). */
 export function defaultProductImage(id, name = "") {
@@ -365,6 +365,7 @@ function localCatalogAll() {
         notesKm: String(hasOwn(g, "notesKm") ? g.notesKm : (def && def.notesKm) || g.customerNoteKm || "").trim().slice(0, 1500),
         notesEn: String(hasOwn(g, "notesEn") ? g.notesEn : (def && def.notesEn) || g.customerNoteEn || "").trim().slice(0, 1500),
         safetyGuide: cleanGuide(g.safetyGuide || (def && def.safetyGuide), { defaultEnabled: dt === "robux_send" || String(g.id || "").includes("robux") }),
+        sectionTitles: cleanSections(hasOwn(g, "sectionTitles") ? g.sectionTitles : def && def.sectionTitles),
         packs: (Array.isArray(g.packs) ? g.packs : [])
           .map((p) => {
             const id = String(p.id);

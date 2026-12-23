@@ -42,12 +42,21 @@
     }
     var RANK = { "passes & membership": 1, "special package": 2, "double diamonds": 3, "diamonds": 4 };
     (S.game.packs || []).forEach(function (p) { var k = smartCat(p); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(p); });
+    // Admin-edited headings: lines "Original = Shown title"; listed sections come first, in the listed order.
+    var TT = {}, TO = [];
+    String(S.game.sectionTitles || "").split(/\n+/).forEach(function (l) {
+      var m = /^(.+?)\s*=\s*(.+)$/.exec(l.trim()); if (m) { TT[m[1].trim().toLowerCase()] = m[2].trim(); TO.push(m[1].trim().toLowerCase()); }
+    });
+    var EMO = { "passes & membership": "🎟️", "special package": "🔥", "double diamonds": "✨", "diamonds": "💎", "robux": "🎮" };
     order = order.map(function (k, i) { return [k, i]; }).sort(function (a, b) {
+      var ta = TO.indexOf(String(a[0]).toLowerCase()), tb = TO.indexOf(String(b[0]).toLowerCase());
+      if (ta >= 0 || tb >= 0) return ta >= 0 && tb >= 0 ? ta - tb : ta >= 0 ? -1 : 1;
       var ra = RANK[String(a[0]).toLowerCase()] || 0, rb = RANK[String(b[0]).toLowerCase()] || 0;
       return ra && rb ? ra - rb : ra ? -1 : rb ? 1 : a[1] - b[1];
     }).map(function (x) { return x[0]; });
     return order.map(function (k) {
-      return '<div class="cat-bar"><h3>' + E(String(k).toUpperCase()) + '</h3><span class="dash"></span><span class="cnt">' + groups[k].length + '</span></div><div class="pkg-grid">' +
+      var lk = String(k).toLowerCase(), title = TT[lk] || ((EMO[lk] ? EMO[lk] + " " : "") + String(k).toUpperCase());
+      return '<div class="cat-bar"><h3>' + E(title) + '</h3><span class="dash"></span><span class="cnt">' + groups[k].length + '</span></div><div class="pkg-grid">' +
         groups[k].map(function (p, i) {
           var out = p.inStock === false, sel = S.pack && String(S.pack.id) === String(p.id);
           return '<div class="pkg-cell' + (sel ? " active" : "") + '"><button type="button" class="pkg' + (i % 3 === 1 ? " alt" : "") + (sel ? " active" : "") + '" data-pack="' + E(p.id) + '"' + (out ? " disabled" : "") + '>' +

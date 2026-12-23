@@ -3,6 +3,24 @@ import { AIcon, BannerManager, DragHandle, GuideEditor, ImageSlot, PageHead, Swi
 
 const blank = { enabled: false, showWhenOff: false, featured: false, famous: false, markup: null, packages: null, packPrices: {}, image: "", banner: "", banners: [], packIcon: "", packImages: {} };
 
+/* Section headings of the package list on the storefront. One line per section: "Original name = Shown title" (emoji allowed). Line order = display order. */
+function SectionTitlesEditor({ value, onChange }) {
+  return (
+    <label className="ad-form-grid" style={{ display: "block", margin: "0 0 10px" }}>
+      <span style={{ display: "block", fontSize: 12, fontWeight: 700, marginBottom: 4, color: "var(--ad-muted, #89bab8)" }}>
+        ចំណងជើងផ្នែក Package (website) — មួយបន្ទាត់ = មួយផ្នែក: ឈ្មោះដើម = ចំណងជើងថ្មី · លំដាប់ = លំដាប់បង្ហាញ
+      </span>
+      <textarea
+        rows={5}
+        style={{ width: "100%", borderRadius: 10, padding: "8px 10px", fontSize: 13 }}
+        value={value || ""}
+        placeholder={"Passes & Membership = 🎟️ កញ្ចប់ Pass\nSpecial Package = 🔥 កញ្ចប់ពិសេស\nDouble Diamonds = ✨ Diamond ×2\nDiamonds = 💎 Diamonds"}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
+  );
+}
+
 function sellPrice(cost, markup) {
   return Math.ceil(cost * (1 + (Number(markup) || 0) / 100) * 100 - 1e-9) / 100;
 }
@@ -141,6 +159,7 @@ function GameCard({ g, s, defaultMarkup, isOpen, onToggleOpen, patch }) {
             onChange={(e) => patch(g.slug, { notesKm: e.target.value, notesEn: e.target.value })}
           />
         </label>
+        <SectionTitlesEditor value={s.sectionTitles} onChange={(v) => patch(g.slug, { sectionTitles: v })} />
         <GuideEditor value={s.safetyGuide} onChange={(v) => patch(g.slug, { safetyGuide: v })} />
       </div>
 
@@ -714,6 +733,7 @@ function LocalServicesPanel() {
                             />
                           </label>
 
+                          <SectionTitlesEditor value={p.sectionTitles} onChange={(v) => updateAt(i, { sectionTitles: v })} />
                           <GuideEditor value={p.safetyGuide} onChange={(v) => updateAt(i, { safetyGuide: v })} />
                         </div>
                       </div>
