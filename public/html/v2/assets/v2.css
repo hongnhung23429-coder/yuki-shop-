@@ -882,3 +882,8 @@ footer.foot .cols .f-follow{grid-column:auto}
 .game .buy{background:linear-gradient(135deg,#2ae6b0,#22d39a 45%,#19523f);box-shadow:0 5px 12px rgba(8,67,48,.28),inset 0 1px 0 rgba(255,255,255,.5);position:relative;overflow:hidden}
 .game .buy::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-18deg);animation:g-sheen 3.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.game,.game .img::after,.game .buy::after{animation:none}.game:hover{transform:none}}
+
+/* service-game banner: 1600x500 (16:5) */
+.hero-banner.has-img{height:auto;aspect-ratio:16/5;min-height:0;padding:0;max-height:500px}
+.hero-banner.has-img .hb-img{object-fit:cover}
+@media (max-width:640px){.hero-banner.has-img{border-radius:14px}}

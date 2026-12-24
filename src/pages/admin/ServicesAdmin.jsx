@@ -669,7 +669,7 @@ function LocalServicesPanel() {
                       </label>
                     ) : null}
                     <button type="button" className={`ad-btn${(p.banners?.length || p.banner) ? " primary" : " soft"} sm`} onClick={() => setEditIdx(i)} title="កំណត់ banner">
-                      <AIcon name="upload" size={13} /> Banner
+                      <AIcon name="upload" size={13} /> Banner (1600×500)
                     </button>
                     <button type="button" className="ad-btn soft sm" onClick={() => setEditIdx(open ? -1 : i)}>
                       {open ? "បិទ" : "កែ"}
