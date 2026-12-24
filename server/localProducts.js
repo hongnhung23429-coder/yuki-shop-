@@ -228,6 +228,12 @@ export function cleanImgUrl(u) {
   return "";
 }
 /** banners[] (max 5); falls back to the old single `banner` field. */
+function noteOf(note, customerNote, hasNote, defNote) {
+  if (String(note ?? "").trim()) return note;
+  if (String(customerNote ?? "").trim()) return customerNote;
+  return hasNote ? "" : defNote || "";
+}
+
 export function cleanBanners(list, legacy) {
   const src = Array.isArray(list) && list.length ? list : legacy ? [legacy] : [];
   return src.map(cleanImgUrl).filter(Boolean).slice(0, MAX_BANNERS);
@@ -362,8 +368,10 @@ function localCatalogAll() {
         ),
         // An explicitly saved note (even an empty one) always wins, so Admin can edit or clear it.
         // Defaults only apply while the field has never been saved (undefined/null).
-        notesKm: String(hasOwn(g, "notesKm") ? g.notesKm : (def && def.notesKm) || g.customerNoteKm || "").trim().slice(0, 1500),
-        notesEn: String(hasOwn(g, "notesEn") ? g.notesEn : (def && def.notesEn) || g.customerNoteEn || "").trim().slice(0, 1500),
+        // The note shown on the product page: the note edited in Services wins; the "Customer Note" edited in the
+        // TikTok/product admin is used when that one is empty (before, a stored empty notesKm hid it for ever).
+        notesKm: String(noteOf(g.notesKm, g.customerNoteKm, hasOwn(g, "notesKm"), def && def.notesKm)).trim().slice(0, 1500),
+        notesEn: String(noteOf(g.notesEn, g.customerNoteEn, hasOwn(g, "notesEn"), def && def.notesEn)).trim().slice(0, 1500),
         safetyGuide: cleanGuide(g.safetyGuide || (def && def.safetyGuide), { defaultEnabled: dt === "robux_send" || String(g.id || "").includes("robux") }),
         sectionTitles: cleanSections(hasOwn(g, "sectionTitles") ? g.sectionTitles : def && def.sectionTitles),
         packs: (Array.isArray(g.packs) ? g.packs : [])
