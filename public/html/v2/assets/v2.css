@@ -887,3 +887,12 @@ footer.foot .cols .f-follow{grid-column:auto}
 .hero-banner.has-img{height:auto;aspect-ratio:16/5;min-height:0;padding:0;max-height:500px}
 .hero-banner.has-img .hb-img{object-fit:cover}
 @media (max-width:640px){.hero-banner.has-img{border-radius:14px}}
+
+/* ---- performance: no animation on game cards / package cards (less jank) ---- */
+.game,.game .img::after,.game .buy::after,.pkg::after{animation:none!important}
+.game{transition:none!important;opacity:1!important;transform:none!important}
+.game:hover,.game:active{transform:none!important}
+.game .img img,.game:hover .img img{transition:none!important;transform:none!important}
+.game .img::after,.game .buy::after,.pkg::after{display:none!important}
+.pkg,.pkg:hover{transition:none!important;transform:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.pkg:hover{box-shadow:0 8px 22px rgba(8,67,48,.16)}
