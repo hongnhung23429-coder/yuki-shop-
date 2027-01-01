@@ -3,12 +3,21 @@ import { AIcon, PageHead, StatusBadge, STATUS, api, toast, usd } from "./ui";
 
 const FILTERS = [["", "ទាំងអស់"], ...Object.entries(STATUS).map(([k, v]) => [k, v.km])];
 
-function supplierLabel(order) {
-  const provider = String(order.topupProvider || order.provider || "").toLowerCase();
-  const gameId = String(order.gameId || "");
-  if (provider === "fox" || gameId.startsWith("fox_")) return "TopupFox";
-  if (provider === "anajak" || gameId.startsWith("anajak_")) return "Anajak";
-  if (provider === "bay2game" || gameId.startsWith("b2g_")) return "Bay2Game";
+function supplierId(item) {
+  const provider = String(item.topupProvider || item.provider || "").toLowerCase();
+  const gameId = String(item.gameId || item.id || "");
+  if (provider === "fox" || gameId.startsWith("fox_")) return "fox";
+  if (provider === "anajak" || gameId.startsWith("anajak_")) return "anajak";
+  if (provider === "bay2game" || gameId.startsWith("b2g_")) return "bay2game";
+  if (provider === "khmer") return "khmer";
+  return "khmer";
+}
+
+function supplierLabel(item) {
+  const provider = supplierId(item);
+  if (provider === "fox") return "TopupFox";
+  if (provider === "anajak") return "Anajak";
+  if (provider === "bay2game") return "Bay2Game";
   return "Khmer TopUp";
 }
 
@@ -20,6 +29,14 @@ export default function OrdersAdmin() {
   const [open, setOpen] = useState("");
   const [busy, setBusy] = useState("");
   const [ipStats, setIpStats] = useState([]);
+  const [manualGames, setManualGames] = useState([]);
+  const [manualProvider, setManualProvider] = useState("fox");
+  const [manualGameId, setManualGameId] = useState("");
+  const [manualPackId, setManualPackId] = useState("");
+  const [manualUserId, setManualUserId] = useState("");
+  const [manualZoneId, setManualZoneId] = useState("");
+  const [manualServer, setManualServer] = useState("");
+  const [manualLoading, setManualLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -42,6 +59,22 @@ export default function OrdersAdmin() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    api("/api/catalog")
+      .then((data) => {
+        const games = Array.isArray(data.games) ? data.games : [];
+        setManualGames(games);
+        const first = games.find((game) => supplierId(game) === "fox") || games[0];
+        if (first) {
+          setManualProvider(supplierId(first));
+          setManualGameId(String(first.id));
+          setManualPackId(String(first.packs?.[0]?.id || ""));
+        }
+      })
+      .catch((e) => toast(`មិនអាចទាញ catalog បាន៖ ${e.message}`, "bad"))
+      .finally(() => setManualLoading(false));
+  }, []);
+
   const counts = useMemo(() => {
     const c = { "": list.length };
     for (const o of list) c[o.status || "delivered"] = (c[o.status || "delivered"] || 0) + 1;
@@ -61,6 +94,74 @@ export default function OrdersAdmin() {
         .some((v) => String(v || "").toLowerCase().includes(s));
     });
   }, [list, q, status]);
+
+  const providerGames = manualGames.filter((game) => supplierId(game) === manualProvider);
+  const manualGame = providerGames.find((game) => String(game.id) === manualGameId) || null;
+  const manualPacks = manualGame?.packs || [];
+  const manualPack = manualPacks.find((pack) => String(pack.id) === manualPackId) || null;
+
+  function chooseManualProvider(provider) {
+    const first = manualGames.find((game) => supplierId(game) === provider);
+    setManualProvider(provider);
+    setManualGameId(String(first?.id || ""));
+    setManualPackId(String(first?.packs?.[0]?.id || ""));
+    setManualZoneId("");
+    setManualServer("");
+  }
+
+  function chooseManualGame(gameId) {
+    const game = providerGames.find((item) => String(item.id) === gameId);
+    setManualGameId(gameId);
+    setManualPackId(String(game?.packs?.[0]?.id || ""));
+    setManualZoneId("");
+    setManualServer("");
+  }
+
+  async function submitManualTopup(e) {
+    e.preventDefault();
+    if (!manualGame || !manualPack || manualUserId.trim().length < 2) {
+      toast("សូមជ្រើស game, pack និងបញ្ចូល Player ID", "bad");
+      return;
+    }
+    const providerName = supplierLabel(manualGame);
+    if (
+      !window.confirm(
+        `បញ្ជូន ${manualPack.name} សម្រាប់ ${manualUserId.trim()} ទៅ ${providerName} ភ្លាមៗ? វានឹងប្រើ balance provider ហើយកត់ចំណូលជា $0.`,
+      )
+    ) {
+      return;
+    }
+
+    setBusy("manual-topup");
+    try {
+      const result = await api("/api/admin/orders/manual-topup", {
+        method: "POST",
+        body: JSON.stringify({
+          provider: manualProvider,
+          gameId: manualGame.id,
+          packId: manualPack.id,
+          userId: manualUserId.trim(),
+          zoneId: manualZoneId.trim(),
+          server: manualServer,
+        }),
+      });
+      const order = result.order;
+      if (!order) throw new Error("មិនបានបង្កើត order");
+      if (order.needsManual || (order.status === "paid" && /error|manual/i.test(order.note || ""))) {
+        toast(`${order.note || "Top-up ត្រូវការដោះស្រាយដោយដៃ"} · ${order.id}`, "bad");
+      } else {
+        toast(`${providerName} · ${order.status} · ${order.id}`);
+      }
+      setManualUserId("");
+      setManualZoneId("");
+      setManualServer("");
+      await load();
+    } catch (error) {
+      toast(error.message || "Manual top-up មិនបានជោគជ័យ", "bad");
+    } finally {
+      setBusy("");
+    }
+  }
 
   async function patch(id, body, okMsg) {
     setBusy(id);
@@ -155,6 +256,79 @@ export default function OrdersAdmin() {
           <AIcon name="refresh" size={16} /> ផ្ទុកឡើងវិញ
         </button>
       </PageHead>
+
+      <section className="ad-card">
+        <h2>បញ្ចូល Top-up ដោយ Admin</h2>
+        <p className="ad-muted">បញ្ជូនភ្លាមៗទៅ provider និងកាត់ balance provider។ Order នេះកត់ចំណូលជា $0។</p>
+        <form onSubmit={submitManualTopup}>
+          <div className="ad-row2">
+            <label className="ad-field">
+              <span>Provider</span>
+              <select value={manualProvider} onChange={(e) => chooseManualProvider(e.target.value)}>
+                <option value="fox">TopupFox</option>
+                <option value="khmer">Khmer TopUp</option>
+                <option value="anajak">Anajak</option>
+                <option value="bay2game">Bay2Game</option>
+              </select>
+            </label>
+            <label className="ad-field">
+              <span>Game</span>
+              <select
+                value={manualGameId}
+                onChange={(e) => chooseManualGame(e.target.value)}
+                disabled={manualLoading || providerGames.length === 0}
+                required
+              >
+                <option value="">{manualLoading ? "កំពុងផ្ទុក…" : "ជ្រើស game"}</option>
+                {providerGames.map((game) => <option key={game.id} value={game.id}>{game.name}</option>)}
+              </select>
+            </label>
+            <label className="ad-field">
+              <span>Pack</span>
+              <select
+                value={manualPackId}
+                onChange={(e) => setManualPackId(e.target.value)}
+                disabled={!manualPacks.length}
+                required
+              >
+                <option value="">ជ្រើស pack</option>
+                {manualPacks.map((pack) => (
+                  <option key={pack.id} value={pack.id}>
+                    {pack.name}{Number.isFinite(Number(pack.price)) ? ` · $${Number(pack.price).toFixed(2)}` : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="ad-field">
+              <span>Player ID / Username</span>
+              <input value={manualUserId} onChange={(e) => setManualUserId(e.target.value)} required minLength={2} autoComplete="off" />
+            </label>
+            {manualGame?.hasZone || manualGame?.needsZone ? (
+              <label className="ad-field">
+                <span>Zone / Server ID</span>
+                <input value={manualZoneId} onChange={(e) => setManualZoneId(e.target.value)} required autoComplete="off" />
+              </label>
+            ) : null}
+            {manualGame?.servers?.length ? (
+              <label className="ad-field">
+                <span>Server</span>
+                <select value={manualServer} onChange={(e) => setManualServer(e.target.value)} required>
+                  <option value="">ជ្រើស server</option>
+                  {manualGame.servers.map((server) => (
+                    <option key={server.value} value={server.value}>{server.label || server.name || server.value}</option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </div>
+          <button type="submit" className="ad-btn primary" disabled={busy === "manual-topup" || manualLoading || !manualGame || !manualPack}>
+            {busy === "manual-topup" ? "កំពុងបញ្ជូន…" : "បញ្ជូន Top-up ឥឡូវ"}
+          </button>
+          {!manualLoading && providerGames.length === 0 ? (
+            <p className="ad-muted">មិនមាន game ដែលបើកសម្រាប់ provider នេះក្នុង catalog ទេ។</p>
+          ) : null}
+        </form>
+      </section>
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
         <div className="ad-search" style={{ flex: 1, marginBottom: 0 }}>

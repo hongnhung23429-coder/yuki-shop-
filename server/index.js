@@ -353,7 +353,7 @@ function fulfillAwaitingStock(packId) {
   return delivered;
 }
 
-async function fulfillTopup(order) {
+async function fulfillTopup(order, { force = false } = {}) {
   const dt = order.deliveryType || "topup";
 
   // Robux Send / Live Chat — queue for admin; try Robux group auto-payout when enabled
@@ -464,12 +464,12 @@ async function fulfillTopup(order) {
     });
   }
   const settings = getSettings();
-  if (!settings.autoTopup) {
+  if (!settings.autoTopup && !force) {
     return updateOrder(order.id, { status: "paid", note: "autoTopup disabled — fulfill manually" });
   }
 
   // Provider: "khmer" | "fox" | "anajak" | "both"
-  const pref = String(settings.topupProvider || order.topupProvider || "khmer").toLowerCase();
+  const pref = String(order.topupProvider || settings.topupProvider || "khmer").toLowerCase();
   const isFoxOrder =
     order.topupProvider === "fox" || order.provider === "fox" || String(order.gameId || "").startsWith("fox_");
   let useFox = false;
@@ -3021,6 +3021,97 @@ app.get("/api/admin/orders", adminAuth, (req, res) => {
   }
   if (status) list = list.filter((o) => (o.status || "delivered") === status);
   res.json(list);
+});
+
+app.post("/api/admin/orders/manual-topup", adminAuth, async (req, res) => {
+  const body = req.body || {};
+  const provider = String(body.provider || "").trim().toLowerCase();
+  if (!["khmer", "fox", "anajak", "bay2game"].includes(provider)) {
+    return res.status(400).json({ error: "invalid_provider" });
+  }
+
+  const gameId = String(body.gameId || "").trim();
+  const packId = String(body.packId || "").trim();
+  const userId = String(body.userId || "").trim();
+  if (!gameId || !packId || userId.length < 2) {
+    return res.status(400).json({ error: "missing_game_pack_or_player_id" });
+  }
+
+  let found;
+  try {
+    found = await catalog.findPack(gameId, packId);
+  } catch (e) {
+    return res.status(502).json({ error: "catalog_unavailable", message: e.message });
+  }
+  if (!found || found.game.open === false) return res.status(400).json({ error: "pack_unavailable" });
+  const gameProvider = String(found.game.provider || "khmer").toLowerCase();
+  if (gameProvider !== provider) return res.status(400).json({ error: "provider_game_mismatch" });
+
+  const deliveryType = String(found.game.deliveryType || "topup").toLowerCase();
+  if (
+    isGiftCodeProduct(found.game) ||
+    ["live_chat", "robux_send", "stock", "gift_code"].includes(deliveryType) ||
+    tg.isKaiRouteGame(found.game)
+  ) {
+    return res.status(400).json({ error: "manual_topup_not_supported_for_game" });
+  }
+
+  const ready = {
+    khmer: () => khmerTopup.isTopupReady(),
+    fox: () => foxTopup.isFoxReady(),
+    anajak: () => anajakTopup.isAnajakReady(),
+    bay2game: () => bay2game.isBay2GameReady(),
+  }[provider]();
+  if (!ready) return res.status(503).json({ error: "supplier_not_configured", provider });
+
+  const zoneId = String(body.zoneId || "").trim();
+  const server = String(body.server || "").trim();
+  if ((found.game.hasZone || found.game.needsZone) && !zoneId) {
+    return res.status(400).json({ error: "need_zone" });
+  }
+  if (found.game.servers?.length && !found.game.servers.some((s) => String(s.value) === server)) {
+    return res.status(400).json({ error: "need_server" });
+  }
+
+  let order = createOrder({
+    id: uniqueCode(),
+    gameId: found.game.id,
+    gameName: found.game.name,
+    packId: found.pack.id,
+    packName: found.pack.name,
+    qty: 1,
+    total: 0,
+    discount: 0,
+    cost: round2(Number(found.pack.cost) || 0),
+    userId,
+    zoneId,
+    server,
+    method: "admin_manual",
+    topupProvider: provider,
+    provider,
+    deliveryType: "topup",
+    ktPackageId: provider === "khmer" ? Number(found.pack.id) || null : null,
+    foxGame: provider === "fox" ? (found.game.foxId || String(found.game.id).replace(/^fox_/, "")) : null,
+    foxProduct: provider === "fox" ? (found.pack.foxId || found.pack.id) : null,
+    b2gProduct: provider === "bay2game" ? String(found.pack.id) : null,
+    anajakProductscode: provider === "anajak" ? String(found.pack.productscode || found.pack.id) : null,
+    anajakGamecode: provider === "anajak"
+      ? String(found.game.gamecode || found.game.slug || "").replace(/^anajak_/, "")
+      : null,
+    productscode: provider === "anajak" ? String(found.pack.productscode || found.pack.id) : null,
+    status: "paid",
+    paidAt: Date.now(),
+    providerPaid: true,
+    adminManualTopup: true,
+    note: "Admin manual top-up; recorded as $0",
+    clientIp: clientIp(req),
+    userAgent: clientUa(req),
+    createdAt: Date.now(),
+  });
+
+  order = await fulfillTopup(order, { force: true });
+  auditLog("admin_manual_topup", { orderId: order.id, provider, gameId, packId, userId });
+  res.status(201).json({ order });
 });
 
 app.get("/api/admin/orders/:id", adminAuth, (req, res) => {
