@@ -262,6 +262,22 @@
     }
     var st = document.getElementById("qrStatus"), setSt = function (t, cls) { st.className = "kq-status" + (cls ? " " + cls : ""); st.querySelector("span").textContent = t; };
     setSt("Waiting for payment\u2026");
+    var paidBtn = document.getElementById("markPaidBtn");
+    if (paidBtn) {
+      paidBtn.disabled = false; paidBtn.textContent = "\u2705 \u1781\u17d2\u1789\u17bb\u17c6\u1794\u17b6\u1793\u1794\u1784\u17cb\u1794\u17d2\u179a\u17b6\u1780\u17cb\u17a0\u17be\u1799"; paidBtn.hidden = false;
+      paidBtn.onclick = function () {
+        if (!S.checkoutId) return;
+        paidBtn.disabled = true;
+        paidBtn.textContent = "\u2026";
+        api("/api/checkout/" + encodeURIComponent(S.checkoutId) + "/mark-paid", { method: "POST" }).then(function () {
+          paidBtn.textContent = "\u23f3 រង់ចាំ Admin ផ្ទៀងផ្ទាត់\u2026";
+          setSt("Waiting for admin to confirm\u2026");
+        }).catch(function () {
+          paidBtn.disabled = false;
+          paidBtn.textContent = "\u2705 \u1781\u17d2\u1789\u17bb\u17c6\u1794\u17b6\u1793\u1794\u1784\u17cb\u1794\u17d2\u179a\u17b6\u1780\u17cb\u17a0\u17be\u1799";
+        });
+      };
+    }
     m.hidden = false;
     clearInterval(S.timer); clearInterval(S.cd);
     // optional countdown when the gateway supplies an expiry time

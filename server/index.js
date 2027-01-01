@@ -1939,12 +1939,6 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
   if (settings.maintenance) {
     return res.status(503).json({ error: "maintenance" });
   }
-  if (!rielPay.isReady("env")) {
-    return res.status(503).json({
-      error: "not_configured",
-      detail: "Payment not ready — set RIELPAY_API_KEY on the server",
-    });
-  }
   if (!body.gameId || !body.packId) {
     return res.status(400).json({ error: "invalid" });
   }
@@ -2155,11 +2149,6 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     }
   }
 
-  // Single payment API: Render RIELPAY_API_KEY for every order (no rotation, no Admin key).
-  let qr;
-  let usedGateway;
-  let chosenKeySource = "env";
-  const forcePendingManual = false;
   const gidLower = String(order.gameId || "").toLowerCase();
   const isTikTokPay =
     kaiRoute ||
@@ -2214,89 +2203,33 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     });
   }
 
-  const payDesc = `${order.gameName || "Topup"} ${order.packName || ""}`.trim() || `Order ${order.id}`;
-
-  const rotateNNow = 0;
-  const rotateSlot = 0;
-
-  console.log("[checkout] pay-route", {
-    orderId: order.id,
-    gameId: order.gameId,
-    isTikTokPay,
-    keySource: chosenKeySource,
-    rotateN: rotateNNow,
-    rotateSlot,
-    envReady: rielPay.isReady("env"),
-    settingsReady: rielPay.isReady("settings"),
-  });
-
-  async function tryCreate(source) {
-    if (!rielPay.isReady(source)) {
-      return { success: false, error: source === "settings" ? "missing_settings_key" : "missing_env_key", keySource: source };
-    }
-    return rielPay.createPayment(order.total, order.id, payDesc, { keySource: source });
-  }
-
-  if (!rielPay.isReady("env")) {
-    updateOrder(order.id, { status: "failed", note: "QR error: RIELPAY_API_KEY missing" });
-    return res.status(502).json({ error: "qr_failed", detail: "RIELPAY_API_KEY missing on the server", gateway: "rielpay" });
-  }
-  qr = await tryCreate("env");
-  usedGateway = "rielpay";
-  chosenKeySource = "env";
-
-  if (!qr || !qr.success) {
-    const err = (qr && qr.error) || "no_payment_gateway";
-    console.error("[checkout] QR failed:", usedGateway || "none", err, JSON.stringify((qr && qr.raw) || {}));
-    updateOrder(order.id, { status: "failed", note: `QR error (${usedGateway || "none"}): ${err}` });
-    return res.status(502).json({
-      error: "qr_failed",
-      detail: err,
-      code: (qr && qr.code) || "",
-      gateway: usedGateway || "",
-    });
-  }
-  // QR lifetime: 10 minutes (override with QR_EXPIRE_SEC). An earlier provider expiry is honoured.
-  const QR_EXPIRE_SEC = Math.max(60, Number(process.env.QR_EXPIRE_SEC || 600) || 600);
-  const maxExpiryMs = Date.now() + QR_EXPIRE_SEC * 1000;
-  let expiresAt = qr.expires_at || qr.expire_at || qr.expired_at || new Date(maxExpiryMs).toISOString();
-  const expMs = Date.parse(expiresAt);
-  if (!Number.isFinite(expMs) || expMs > maxExpiryMs || expMs < Date.now()) {
-    expiresAt = new Date(maxExpiryMs).toISOString();
-  }
-  const openAba = qr.open_aba_url || "";
-  const keySrc = "env";
-  const pendingManual = false;
+  // Manual KHQR only: one static, amount-flexible KHQR (the admin's own account).
+  // No payment-gateway API call, no transactionId, no auto-confirm. The customer scans,
+  // pays the order total themselves, taps "I've paid" (marks the order for review), and
+  // the admin confirms by hand — Admin → Orders → force-paid — once the money is seen.
+  const STATIC_QR_IMAGE = "/payments/static-khqr.jpg";
   const updated = updateOrder(order.id, {
-    transactionId: qr.transaction_id,
-    payCurrency: qr.currency || "USD",
-    payAmount: qr.charged_amount != null ? qr.charged_amount : order.total,
-    qrImage: qr.qr_image,
-    qrString: qr.qr_string,
-    paymentKeySource: keySrc,
+    qrImage: STATIC_QR_IMAGE,
+    qrString: "",
     kaiRoute: !!isTikTokPay,
-    payUrl: qr.pay_url || "",
-    deeplink: qr.deeplink || qr.pay_url || "",
-    openAbaUrl: openAba,
-    expiresAt,
+    payUrl: "",
+    deeplink: "",
+    openAbaUrl: "",
+    expiresAt: "",
     payViaKai: false,
-    paymentGateway: usedGateway === "aba" ? "aba" : "rielpay",
-    method: usedGateway === "aba" ? "aba_khqr" : "aba_payway",
+    paymentGateway: "manual",
+    method: "khqr",
     status: "pending",
-    needsManual: pendingManual ? true : !!order.needsManual,
-    holdUnpaid: pendingManual ? true : !!order.holdUnpaid,
     note: order.note || "",
   });
   auditLog("checkout_create", {
     orderId: updated.id,
     total: updated.total,
     ip: clientIp(req),
-    keySource: keySrc,
-    pendingManual,
+    gateway: "manual",
   });
   try {
-    // Channel: skip settings-slot pending + wallet topups
-    if (!pendingManual && !updated.walletTopup && updated.deliveryType !== "wallet_topup") {
+    if (!updated.walletTopup && updated.deliveryType !== "wallet_topup") {
       (async () => {
         let r = await tg.notifyOrder("new", updated);
         if (!r || !r.ok) {
@@ -2312,7 +2245,7 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
         }
       })().catch((e) => console.warn("[checkout] channel notify NEW error", updated.id, e?.message || e));
     } else {
-      console.log("[checkout] skip channel notify", updated.id, pendingManual ? "settings_slot" : "wallet");
+      console.log("[checkout] skip channel notify", updated.id, "wallet");
     }
   } catch {}
   if (idemRaw) {
@@ -2321,13 +2254,13 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
   return res.json({
     order: publicOrder(updated),
     payment: {
-      transactionId: qr.transaction_id,
-      qrImage: qr.qr_image,
-      qrString: qr.qr_string,
-      payUrl: qr.pay_url || "",
-      deeplink: openAba || qr.deeplink || qr.pay_url || "",
-      openAbaUrl: openAba,
-      expiresAt,
+      qrImage: STATIC_QR_IMAGE,
+      qrString: "",
+      payUrl: "",
+      deeplink: "",
+      openAbaUrl: "",
+      expiresAt: "",
+      manual: true,
     },
   });
   } catch (e) {
@@ -2559,6 +2492,39 @@ app.post("/api/webhook/rielpay", async (req, res) => {
     console.error("[rielpay webhook]", e.message);
     return res.status(500).json({ error: "server_error" });
   }
+});
+
+/** Customer taps "I've paid" after scanning the static manual KHQR. This never marks the
+ *  order paid by itself — it only flags it for review and pings the admin channel. The
+ *  order stays "pending" until an admin confirms it (Admin → Orders → force-paid) after
+ *  actually seeing the money land in the KHQR/bank account. */
+app.post("/api/checkout/:id/mark-paid", limit("markpaid", { limit: 10, windowMs: 60_000 }), async (req, res) => {
+  let order = getOrder(req.params.id);
+  if (!order) return res.status(404).json({ error: "not_found" });
+  if (order.status !== "pending") {
+    return res.json({ ok: true, order: publicOrder(order) });
+  }
+  if (!order.paidClaimAt) {
+    order = updateOrder(order.id, {
+      paidClaimAt: Date.now(),
+      paidClaimIp: clientIp(req),
+      note: ((order.note || "") + " | customer tapped I've-paid \u2014 awaiting admin confirm").trim(),
+    });
+    auditLog("checkout_mark_paid", { orderId: order.id, ip: clientIp(req) });
+    try {
+      const msg =
+        "\ud83d\udd14 <b>អតិថិជនអះអាងថាបានបង់ប្រាក់</b>\n" +
+        "Order: <code>" + String(order.id) + "</code>\n" +
+        "Game: " + String(order.gameName || "") + "\nPack: " + String(order.packName || "") +
+        "\nសរុប: <b>$" + Number(order.total || 0).toFixed(2) + "</b>" +
+        "\n\n\ud83d\udc49 សូមពិនិត្យ KHQR/App ធនាគារ រួចចុច \u201cForce paid\u201d ក្នុង Admin បើឃើញលុយចូលមែន។";
+      const r = await tg.notifyChannel(msg);
+      if (!r || !r.ok) console.warn("[mark-paid] notify failed", order.id, r && r.error);
+    } catch (e) {
+      console.warn("[mark-paid] notify error", order.id, e.message);
+    }
+  }
+  res.json({ ok: true, order: publicOrder(order) });
 });
 
 app.get("/api/checkout/:id/status", limit("paystatus", { limit: 30, windowMs: 60_000 }), async (req, res) => {
