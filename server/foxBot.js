@@ -421,6 +421,24 @@ export function normalizeGamesPayload(data) {
   return out;
 }
 
+export function findItemCode(data, gameCode, identifiers = [], itemName = "") {
+  const game = normalizeGamesPayload(data).find((g) => g.slug === String(gameCode));
+  if (!game) return null;
+
+  const ids = new Set(identifiers.map((id) => String(id || "").trim()).filter(Boolean));
+  const byId = game.packs.filter((pack) => ids.has(pack.id));
+  if (byId.length === 1) return byId[0].id;
+
+  const name = String(itemName || "").trim().toLowerCase();
+  if (!name) return null;
+  const byName = game.packs.filter((pack) => pack.name.trim().toLowerCase() === name);
+  return byName.length === 1 ? byName[0].id : null;
+}
+
+export async function resolveItemCode(gameCode, identifiers = [], itemName = "") {
+  return findItemCode(await listGames(), gameCode, identifiers, itemName);
+}
+
 /* ---------- lookup + orders ---------- */
 
 export async function checkId(game, playerId, zoneId) {

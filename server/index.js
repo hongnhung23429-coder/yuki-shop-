@@ -595,11 +595,19 @@ async function fulfillTopup(order) {
         note: "Fox game/item missing on order — fulfill manually",
       });
     }
-    updateOrder(order.id, { status: "processing", topupProvider: "fox" });
     try {
+      const currentItemCode = await foxTopup.resolveItemCode(
+        gameCode,
+        [itemCode, order.packId],
+        order.packName,
+      );
+      if (!currentItemCode) {
+        throw new Error("Fox item no longer matches the current catalog; reselect the pack in Admin → Services");
+      }
+      updateOrder(order.id, { status: "processing", topupProvider: "fox", foxProduct: currentItemCode });
       const result = await foxTopup.placeOrder({
         gameCode,
-        itemCode,
+        itemCode: currentItemCode,
         playerId: order.userId,
         serverId: order.zoneId || order.serverId || undefined,
         reference: order.id,
