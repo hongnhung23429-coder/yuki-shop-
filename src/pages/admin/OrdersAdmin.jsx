@@ -3,6 +3,15 @@ import { AIcon, PageHead, StatusBadge, STATUS, api, toast, usd } from "./ui";
 
 const FILTERS = [["", "ទាំងអស់"], ...Object.entries(STATUS).map(([k, v]) => [k, v.km])];
 
+function supplierLabel(order) {
+  const provider = String(order.topupProvider || order.provider || "").toLowerCase();
+  const gameId = String(order.gameId || "");
+  if (provider === "fox" || gameId.startsWith("fox_")) return "TopupFox";
+  if (provider === "anajak" || gameId.startsWith("anajak_")) return "Anajak";
+  if (provider === "bay2game" || gameId.startsWith("b2g_")) return "Bay2Game";
+  return "Khmer TopUp";
+}
+
 export default function OrdersAdmin() {
   const [list, setList] = useState([]);
   const [q, setQ] = useState("");
@@ -255,7 +264,7 @@ export default function OrdersAdmin() {
                         </button>
                       ) : null}
                       {canRetry && o.deliveryType !== "gift_code" ? (
-                        <button type="button" className="ad-btn primary" disabled={busy === o.id} onClick={() => patch(o.id, { fulfill: true }, "បានបញ្ជូនទៅ Khmer TopUp ម្តងទៀត")}>
+                        <button type="button" className="ad-btn primary" disabled={busy === o.id} onClick={() => patch(o.id, { fulfill: true }, `បានបញ្ជូនទៅ ${supplierLabel(o)} ម្តងទៀត`)}>
                           <AIcon name="bolt" size={15} /> បញ្ចូលហ្គេមម្តងទៀត
                         </button>
                       ) : null}
