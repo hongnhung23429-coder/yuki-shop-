@@ -377,7 +377,7 @@ export function normalizeGamesPayload(data) {
       .map((p) => {
         const price = Number(p.reseller_price ?? p.price ?? p.cost ?? p.amount ?? NaN);
         return {
-          id: String(p.code ?? p.id ?? p.item_code ?? ""),
+          id: String(p.item_code ?? p.code ?? p.id ?? ""),
           name: String(p.name || p.title || p.label || p.code || ""),
           cost: price,
           price,
